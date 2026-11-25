@@ -1,4 +1,12 @@
 function init_nmpc()
+% ---- NEW: HSL linear solver (ma97) setup ----
+setenv('OMP_NUM_THREADS','1');      % ma97 crashes MATLAB with several threads
+hslDir = 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\casadi-3.7.1-windows64-matlab2018b';
+if ~contains(getenv('PATH'), hslDir)
+    setenv('PATH', [hslDir ';' getenv('PATH')]);
+end
+fprintf('[init_nmpc] HSL path set, OMP_NUM_THREADS=1 (ma97)\n');
+% ---- END NEW ----
 % Runs once when model initializes
 
 addpath('C:\Users\prashant.lokur\OneDrive - Zeekr\Prashant\Phd\casadi-3.7.1-windows64-matlab2018b');

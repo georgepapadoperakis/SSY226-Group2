@@ -79,6 +79,8 @@ else
     else
         p = nn_forward(net, feat);
         if ~all(isfinite(p)), p = p_interp; ood = 1; end
+                if isfield(net, 'from_interp'), p(net.from_interp) = p_interp(net.from_interp); 
+                end   % NEW: hybrid
     end
 end
 

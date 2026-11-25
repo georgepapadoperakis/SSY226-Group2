@@ -1,0 +1,37 @@
+Inputs: ['Tamb_C', 'batT_C', 'cabAirT_C', 'batI_avg']
+1680 training windows (9 runs of them for early stopping), 750 test windows.
+
+Misfit of the physics model's rate of change vs Simscape (median over windows;
+0 = perfect, 1 = no better than 'nothing changes'). Lower is better.
+  p = 1          : no tuning
+  fixed (median) : one parameter set for all conditions
+  network        : parameters from the network (what the NMPC would use)
+  best (labels)  : the best possible parameters per window (limit for any scheduler)
+
+== train  (1680 windows)
+                     motT     invT     batT     p_in    p_out  cabIntT  cabAirT
+p = 1               1.989   33.544    0.087    1.04016873.874   28.586   46.446
+fixed (median)      0.949    1.547    0.029    1.000    7.751    0.030    2.998
+network             0.992    1.689    0.013    0.989    1.257    0.003    0.435
+best (labels)       0.774    1.547    0.001    0.480    1.015    0.001    0.040
+
+== TEST unseen cycle CONST60  (270 windows)
+                     motT     invT     batT     p_in    p_out  cabIntT  cabAirT
+p = 1               5.074  108.489    0.150    1.120158519.466   30.928   70.658
+fixed (median)      1.511    3.726    0.141    1.212   31.425    0.027    6.570
+network             1.377    3.889    0.044    1.074    2.684    0.002    0.296
+best (labels)       1.266    3.726    0.000    0.004    1.488    0.001    0.030
+
+== TEST unseen cycle NEDC  (270 windows)
+                     motT     invT     batT     p_in    p_out  cabIntT  cabAirT
+p = 1               1.313   48.129    0.116    1.004 3689.626   29.163   45.292
+fixed (median)      0.857    1.178    0.061    1.001    2.090    0.032    1.893
+network             0.841    1.303    0.051    1.000    1.081    0.004    0.618
+best (labels)       0.725    1.178    0.023    0.997    0.996    0.001    0.080
+
+== TEST unseen temp -7  (210 windows)
+                     motT     invT     batT     p_in    p_out  cabIntT  cabAirT
+p = 1               2.040   34.078    0.076    1.013115662.915   36.049 1114.668
+fixed (median)      0.908    1.461    0.037    0.998   26.812    0.027    4.179
+network             0.830    1.566    0.013    0.994    1.241    0.001    0.529
+best (labels)       0.438    1.461    0.001    0.621    1.924    0.001    0.200

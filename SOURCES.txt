@@ -1,0 +1,14 @@
+Drive cycles used by add_speed_profiles_FOR_EXTENDED  (time in s, speed in km/h, 1 s steps)
+
+FTP75.csv   US EPA FTP-75 driving schedule, 1874 s: UDDS (phases 1+2) followed by phase 1 again
+            (phase 3); the 10-minute soak between them is not included (as in EPA's ftp schedule file).
+HWFET.csv   US EPA Highway Fuel Economy Test, 765 s.
+US06.csv    US EPA US06 supplemental (aggressive) cycle, 600 s.
+            Source of the three EPA cycles: NREL FASTSim, resources/cycles (udds.csv, hwfet.csv,
+            us06.csv; m/s converted to km/h). Checked against EPA's published duration, distance
+            and maximum speed.
+CLTC-P-PartI.csv, -PartII.csv, -PartIII.csv
+            China light-duty vehicle test cycle, passenger cars (GB/T 38146.1-2019), 1800 s in
+            three parts (low / medium / high speed). Source: Hugging Face dataset TJIET/eDriveMORL.
+            Joined by the script, which checks the total against the official 1800 s and 14.48 km.
+NEDC        Built in code (UNECE R83/R101 definition), see add_speed_profiles_FOR_EXTENDED.m.
