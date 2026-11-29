@@ -1,15 +1,16 @@
 function RunAllComModels(temps, cycle, models)
 %RUNALLCOMMODELS  Closed-loop comparison: rule-based controller + NMPC with each prediction model.
 %
-%   RunAllComModels                         WLTCHW at -10 °C: rule, NMPC-table, NMPC-nn11, NMPC-nn15 (~1 h 45 min)
+%   RunAllComModels                         WLTCHW at -10 °C: rule, NMPC-table, -nn11, -nn15v1, -nn15v2 (~2 h 30 min)
 %   RunAllComModels(temps)                  e.g. -7 or [-10 -7]
 %   RunAllComModels(temps, cycle)           cycle: 'WLTCHW' (paper), 'NEDC', 'UDDS' or 'US06'
-%   RunAllComModels(temps, cycle, models)   models: subset of {'table', 'nn11', 'nn15'}
+%   RunAllComModels(temps, cycle, models)   models: subset of {'table', 'nn11', 'nn15v1', 'nn15v2'}
 %
 %   Prediction models of the NMPC:
 %     table  original COM, 11 tuning parameters from the interpolation table (the paper's setup)
 %     nn11   original COM, 11 tuning parameters from the gamma network (python/models/gamma11_original_com.mat)
-%     nn15   fixed COM,    15 tuning parameters from the gamma network (python/models/gamma15_fixed_com.mat)
+%     nn15v1 fixed COM,    15 tuning parameters, gamma network v1 (before the 29 Nov fixes) (python/models/gamma15_fixed_com.mat)
+%     nn15v2 MAIN MODEL: gamma network v2 (python/models/nn15v2/), parallel-loop COM, heater weight 10
 %
 %   Each run gets its own folder, e.g. Results/run_<time>_WLTCHW_rule, Results/run_<time>_WLTCHW_nmpc-nn15.
 %   Plots of all runs together (energy, cabin, battery, inputs), from the python folder:
@@ -18,7 +19,7 @@ function RunAllComModels(temps, cycle, models)
 
     if nargin < 1 || isempty(temps),  temps  = -10;      end
     if nargin < 2 || isempty(cycle),  cycle  = 'WLTCHW'; end
-    if nargin < 3 || isempty(models), models = {'table', 'nn11', 'nn15'}; end
+    if nargin < 3 || isempty(models), models = {'table', 'nn11', 'nn15v1', 'nn15v2'}; end
     if ischar(models), models = {models}; end
 
     repoRoot = fileparts(mfilename('fullpath'));

@@ -1,0 +1,10 @@
+29-Nov-2026 00:04:39: start
+29-Nov-2026 00:04:39: NMPC training-data runs at -15 °C (nn11, nn15)
+29-Nov-2026 00:08:32: start
+29-Nov-2026 00:08:32: NMPC training-data runs at -15 °C (nn11, nn15)
+29-Nov-2026 01:27:35: NMPC training-data runs at -20 °C (nn11, nn15)
+29-Nov-2026 02:52:15: NMPC training-data runs at -5 °C (nn11, nn15)
+29-Nov-2026 03:32:53: retraining started (python\run_closedloop_training.bat)
+29-Nov-2026 06:39:58: retraining done after 187 min
+29-Nov-2026 06:39:58: final NMPC test at -10 °C with nn11c, nn15c
+29-Nov-2026 07:48:33: ALL FINISHED

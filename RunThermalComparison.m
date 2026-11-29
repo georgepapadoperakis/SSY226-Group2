@@ -14,12 +14,14 @@ function RunThermalComparison(varargin)
 %   saveSimlog  true (default) saves the ~375 MB simlog per run; false keeps only the 1-Hz training
 %               data, plots and energy results
 %   comModel    which prediction model the NMPC uses (ignored by the rule-based controller):
+%                 'nn15v2' MAIN MODEL: 15-parameter gamma network v2 (models/nn15v2), parallel-loop COM,
+%                          heater weight 10 (see init_nmpc.m). -10 °C WLTCHW: 1834 Wh, -39.2 % vs rule-based
 %                 'table'  original COM, 11 tuning parameters from the interpolation table (paper setup)
 %                 'nn11'   original COM, 11 tuning parameters from the gamma network (models/gamma11_original_com)
-%                 'nn15'   fixed COM,    15 tuning parameters from the gamma network (models/gamma15_fixed_com)
+%                 'nn15v1' fixed COM,    15 tuning parameters, gamma network v1 (models/gamma15_fixed_com)
 %               Default: COM_MODEL in init_nmpc.m. The name is added to the Results folder, e.g.
-%               Results/run_2026_11_23_16_00_00_WLTCHW_nmpc-nn15/.
-%               RunAllComModels.m runs rule-based + all three in one go.
+%               Results/run_2026_11_23_16_00_00_WLTCHW_nmpc-nn15v2/.
+%               Reproduce the main result:  reproduce_nn15v2
 %
 %   Examples
 %     RunThermalComparison('rule', 'all', 'all', false)     every temperature on every cycle
@@ -90,8 +92,8 @@ end
         error('RunThermalComparison:badInput', ...
               'Usage: RunThermalComparison() or RunThermalComparison(controller, temps [, cycles [, saveSimlog [, comModel]]])');
     end
-    if ~isempty(comModel) && ~ismember(comModel, {'table', 'nn11', 'nn15'})
-        error('RunThermalComparison:badModel', 'comModel must be ''table'', ''nn11'' or ''nn15''.');
+    if ~isempty(comModel) && ~ismember(comModel, {'nn15v2', 'nn15v1', 'nn11', 'table'})
+        error('RunThermalComparison:badModel', 'comModel must be ''nn15v2'', ''nn15v1'', ''nn11'' or ''table''.');
     end
 
     ctrl_sel = lower(string(ctrl_sel));
@@ -1029,14 +1031,23 @@ function cyc = select_drive_cycle(MODEL, cycle, repoRoot)
     old.stop     = get_param(MODEL, 'StopTime');
     cyc.restore  = @() restore_cycle(MODEL, blk, old);
 
-    cycFile = drive_cycles_file(repoRoot);
-    V  = load(cycFile, c.scenario);
-    ts = V.(c.scenario){1};
+    if strcmpi(c.handle, 'WLTCHW')
+        % Original cycle: always the model's own speed file and scenario (the one the paper used), never the
+        % copy in DriveCycles_SSY226.mat. This also means no rebuild of that file, so parallel runs cannot race.
+        cycFile  = fullfile(repoRoot, 'ElectricVehicleThermalManagementWithHeatPumpVehicleSpeed.mat');
+        scenario = 'DriveCycle';
+    else
+        cycFile  = drive_cycles_file(repoRoot);
+        scenario = c.scenario;
+    end
+    V  = load(cycFile, scenario);
+    ts = V.(scenario){1};
     set_param(blk, 'FileName', cycFile);
-    set_param(blk, 'ActiveScenario', c.scenario);
+    set_param(blk, 'ActiveScenario', scenario);
     set_param(MODEL, 'StopTime', num2str(ts.Time(end)));
-    fprintf('[Cycle] %s: %s | %.0f s, %.1f km, max %.0f km/h\n', c.handle, c.description, ...
-            ts.Time(end), trapz(ts.Time, double(ts.Data)) / 3600, max(ts.Data));
+    [~, fname, fext] = fileparts(cycFile);
+    fprintf('[Cycle] %s: %s | %.0f s, %.1f km, max %.0f km/h | file %s%s, scenario %s\n', c.handle, c.description, ...
+            ts.Time(end), trapz(ts.Time, double(ts.Data)) / 3600, max(ts.Data), fname, fext, scenario);
 end
 
 function cycFile = drive_cycles_file(repoRoot)
@@ -1081,7 +1092,7 @@ end
 %% Default prediction model: the COM_MODEL = '...' line in init_nmpc.m (the file, not an old workspace value)
 %% ═════════════════════════════════════════════════════════════════════════
 function m = default_com_model(repoRoot)
-    m = 'nn15';
+    m = 'nn15v2';
     try
         tok = regexp(fileread(fullfile(repoRoot, 'init_nmpc.m')), 'COM_MODEL\s*=\s*''(\w+)''', 'tokens', 'once');
         if ~isempty(tok), m = tok{1}; end

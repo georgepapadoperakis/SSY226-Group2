@@ -37,10 +37,19 @@ if USE_TEX:
     plt.rcParams.update({"pgf.texsystem": "pdflatex", "text.usetex": True, "pgf.rcfonts": False,
                          "pgf.preamble": r"\usepackage[T1]{fontenc}\usepackage{mathptmx}"})
 
-KINDS = [("rule", "Rule-based", "rule", dict(color="black", ls=(0, (4, 2)), lw=1.0)),
-         ("table", "NMPC, table, original COM", "nmpc-table", dict(color="#E69F00", ls="-.", lw=0.9)),
+KINDS = [("rule", "Rule-based controller (baseline)", "rule", dict(color="black", ls=(0, (4, 2)), lw=1.0)),
+         ("table", r"NMPC, $\gamma$ from interpolation table (paper)", "nmpc-table", dict(color="#E69F00", ls="-.", lw=0.9)),
          ("nn11", r"NMPC, NN (11 $\gamma$), original COM", "nmpc-nn11", dict(color="#56B4E9", ls="-", lw=0.9)),
-         ("nn15", r"NMPC, NN (15 $\gamma$), fixed COM", "nmpc-nn15", dict(color="#0072B2", ls="-", lw=1.1))]
+         ("nn15v1", r"NMPC, $\gamma$ from 15-parameter neural network, v1", "nmpc-nn15v1", dict(color="#56B4E9", ls="-", lw=1.0)),
+         ("nn15c", r"NMPC, NN 15 $\gamma$, retrained (+NMPC data)", "nmpc-nn15c", dict(color="#009E73", ls="-", lw=1.1)),
+         ("nn15p", r"NMPC, NN 15 $\gamma$, parallel-loop model", "nmpc-nn15p", dict(color="#CC79A7", ls="--", lw=1.1)),
+         ("nn15pc", r"NMPC, NN 15 $\gamma$, parallel-loop model, retrained", "nmpc-nn15pc", dict(color="#D55E00", ls="-", lw=1.3)),
+         ("nn15cp", r"NMPC, NN 15 $\gamma$ (nn15c), parallel-loop model", "nmpc-nn15cp", dict(color="#56B4E9", ls="--", lw=1.1)),
+         ("nn15pw", r"NMPC, NN 15 $\gamma$, parallel-loop model, cabin-weighted", "nmpc-nn15pw", dict(color="#CC79A7", ls="-", lw=1.3)),
+         ("nn15ph", r"NMPC, NN 15 $\gamma$ (nn15pc), heater weight 10", "nmpc-nn15ph", dict(color="#000000", ls="-", lw=1.4)),
+         ("nn15v2", r"NMPC, $\gamma$ from 15-parameter neural network, v2", "nmpc-nn15v2", dict(color="#D55E00", ls="-", lw=1.5))]
+ALL = tuple(os.environ.get("NMPC_KINDS", "rule,table,nn15v1,nn15v2").split(","))
+KINDS = [k for k in KINDS if k[0] in ALL]   # legend / bar / table order
 PAPER = {-5: (2280, 1820), -7: (2570, 1900), -10: (3020, 2180)}    # paper Table 2: baseline, NMPC [Wh]
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -59,6 +68,9 @@ def newest(tag):
     cands = sorted(glob.glob(os.path.join(args.results, f"run_*_{CYC}_*")))
     cands = [c for c in cands if re.search(rf"_{CYC}_(.*\+)?{re.escape(tag)}(\+.*)?$", os.path.basename(c))]
     cands = [c for c in cands if glob.glob(os.path.join(c, f"training_data_{'rule' if tag == 'rule' else 'nmpc'}_{TT}*.mat"))]
+    old = {"nmpc-nn15v1": "nmpc-nn15", "nmpc-nn15v2": "nmpc-nn15pwh"}   # run folders made before the renaming
+    if not cands and tag in old:
+        return newest(old[tag])
     return cands[-1] if cands else None
 
 
@@ -99,14 +111,18 @@ def save(fig, name):
 
 
 # ── states and inputs over the hour ─────────────────────────────────────────────────────────────────────────
-PAN = [(lambda d: np.asarray(d.cabAirT_C, float), r"Cabin air temperature $T_{\mathrm{cair}}$", r"$T_{\mathrm{cair}}$ ($^{\circ}$C)", False),
-       (lambda d: np.asarray(d.batT_C, float), r"Battery temperature $T_{\mathrm{b}}$", r"$T_{\mathrm{b}}$ ($^{\circ}$C)", False),
-       (lambda d: ma(d.heaterQ_W) / 1e3, "Heater power (60-s mean)", r"$P_{\mathrm{heater}}$ (kW)", True),
-       (lambda d: np.asarray(d.compNrpm, float), "Compressor speed", r"$n_{\mathrm{comp}}$ (rpm)", False),
-       (lambda d: ma(d.cabAirMfIn_kgs), "Blower air mass flow (60-s mean)", r"$\dot m_{\mathrm{air}}$ (kg/s)", True),
-       (lambda d: ma(np.asarray(d.compPout_MPa, float) * 10), r"High-side pressure $p_{\mathrm{out}}$ (60-s mean)", r"$p_{\mathrm{out}}$ (bar)", True)]
-order = [k for k in ("table", "nn11", "nn15", "rule") if k in RUNS]
-fig, axs = plt.subplots(2, 3, figsize=(7.16, 4.5))
+A = lambda v, k=1.0: np.asarray(v, float) * k
+# Same panels as the paper: Fig. 4 (a)-(f) states, Fig. 5 (a)-(b) inputs. Raw 1-Hz signals, no averaging.
+PAN = [(lambda d: A(d.cabAirT_C), r"Cabin air temperature $T_{\mathrm{cair}}$", r"$T_{\mathrm{cair}}$ ($^{\circ}$C)", False),
+       (lambda d: A(d.batT_C), r"Battery temperature $T_{\mathrm{b}}$", r"$T_{\mathrm{b}}$ ($^{\circ}$C)", False),
+       (lambda d: A(d.motT_C), r"Motor temperature $T_{\mathrm{mot}}$", r"$T_{\mathrm{mot}}$ ($^{\circ}$C)", False),
+       (lambda d: A(d.invT_C), r"Inverter temperature $T_{\mathrm{inv}}$", r"$T_{\mathrm{inv}}$ ($^{\circ}$C)", False),
+       (lambda d: A(d.compPin_MPa, 10), r"Low-side pressure $p_{\mathrm{in}}$", r"$p_{\mathrm{in}}$ (bar)", False),
+       (lambda d: A(d.compPout_MPa, 10), r"High-side pressure $p_{\mathrm{out}}$", r"$p_{\mathrm{out}}$ (bar)", False),
+       (lambda d: A(d.compNrpm), r"Compressor speed $\omega_{\mathrm{comp}}$", r"$\omega_{\mathrm{comp}}$ (rpm)", False),
+       (lambda d: A(d.cabAirMfIn_kgs), r"Blower mass flow $\dot m_{\mathrm{bl}}$", r"$\dot m_{\mathrm{bl}}$ (kg/s)", False)]
+order = [k for k in ALL[1:] + ("rule",) if k in RUNS]
+fig, axs = plt.subplots(2, 4, figsize=(7.16, 4.3))
 for n, (ax, (f, cap, yl, smooth)) in enumerate(zip(axs.flat, PAN)):
     for k in order:
         d = RUNS[k]["d"]; t = np.asarray(d.t_s, float); y = f(d)
@@ -118,20 +134,20 @@ for n, (ax, (f, cap, yl, smooth)) in enumerate(zip(axs.flat, PAN)):
     ax.set_xlim(0, tmax); ax.set_xticks([x for x in (0, 1000, 2000, 3000) if x <= tmax])
     ax.set_xticklabels([f"{x:,}" for x in (0, 1000, 2000, 3000) if x <= tmax])
     ax.set_xlabel("Time (s)"); ax.set_ylabel(yl)
-    ax.text(0.5, -0.36, f"({'abcdef'[n]}) {cap}.", transform=ax.transAxes, ha="center", va="top")
+    ax.text(0.5, -0.36, f"({'abcdefgh'[n]}) {cap}.", transform=ax.transAxes, ha="center", va="top")
 h, l = axs[0, 0].get_legend_handles_labels()
-o = [order.index(k) for k in ("rule", "table", "nn11", "nn15") if k in order]
-fig.legend([h[i] for i in o], [l[i] for i in o], loc="upper center", ncol=4, handlelength=2.4, borderpad=0.4,
+o = [order.index(k) for k in ALL if k in order]
+fig.legend([h[i] for i in o], [l[i] for i in o], loc="upper center", ncol=2, handlelength=2.4, borderpad=0.4,
            columnspacing=1.2)
-fig.subplots_adjust(left=0.07, right=0.99, top=0.91, bottom=0.14, wspace=0.34, hspace=0.62)
+fig.subplots_adjust(left=0.065, right=0.995, top=0.91, bottom=0.14, wspace=0.5, hspace=0.62)
 save(fig, f"{NAME}_states_inputs")
 
 # ── energy bars ──────────────────────────────────────────────────────────────────────────────────────────────
-keys = [k for k in ("rule", "table", "nn11", "nn15") if k in RUNS]
-names = {"rule": "Rule-\nbased", "table": "NMPC\ntable", "nn11": "NMPC\nNN 11$\\gamma$", "nn15": "NMPC\nNN 15$\\gamma$"}
+keys = [k for k in ALL if k in RUNS]
+names = {"rule": "Rule-\nbased", "table": "NMPC\ntable\n(paper)", "nn11": "NMPC\nNN 11$\\gamma$", "nn15": "NMPC\nneural net.\nbefore fixes", "nn15c": "NMPC\nNN 15$\\gamma$\nretrained", "nn15p": "NMPC\nNN 15$\\gamma$\nparallel", "nn15pc": "NMPC\nNN 15$\\gamma$\nparallel\n+retrained", "nn15cp": "NMPC\nnn15c\nparallel", "nn15pw": "NMPC\nNN 15$\\gamma$\ncabin-\nweighted", "nn15ph": "NMPC\nNN 15$\\gamma$\nheater\nweight 10", "nn15pwh": "NMPC\nneural net.\nfinal", "nn15v1": "NMPC\nneural net.\nv1", "nn15v2": "NMPC\nneural net.\nv2"}
 comp = [RUNS[k]["E"].E_comp_Wh for k in keys]; heat = [RUNS[k]["E"].E_heater_Wh for k in keys]
 oth = [RUNS[k]["E"].E_total_Wh - RUNS[k]["E"].E_comp_Wh - RUNS[k]["E"].E_heater_Wh for k in keys]
-fig, ax = plt.subplots(figsize=(3.5, 2.6)); x = np.arange(len(keys))
+fig, ax = plt.subplots(figsize=(3.5 if len(keys) <= 4 else 4.6, 2.6)); x = np.arange(len(keys))
 ax.bar(x, comp, 0.6, color="#0072B2", edgecolor="black", lw=0.4, label="Compressor")
 ax.bar(x, heat, 0.6, bottom=comp, color="#E69F00", edgecolor="black", lw=0.4, hatch="//", label="Heater")
 ax.bar(x, oth, 0.6, bottom=np.add(comp, heat), color="#BBBBBB", edgecolor="black", lw=0.4, label="Pumps, fan, blower")
@@ -139,7 +155,7 @@ E_rule = RUNS["rule"]["E"].E_total_Wh if "rule" in RUNS else None
 for i, k in enumerate(keys):
     tot = RUNS[k]["E"].E_total_Wh
     s = "" if (k == "rule" or E_rule is None) else f"\n(${100 * (tot / E_rule - 1):.1f}$\\,\\%)"
-    ax.text(i, tot + 40, f"{tot:,.0f}\\,Wh{s}", ha="center", va="bottom", fontsize=6.5)
+    ax.text(i, tot + 40, f"{tot:,.0f}\\,Wh{s}", ha="center", va="bottom", fontsize=6.5, zorder=5, bbox=dict(facecolor="white", edgecolor="none", pad=0.6))
 if CYC == "WLTCHW" and T in PAPER:
     ax.axhline(PAPER[T][1], color="black", lw=0.6, ls=":", label=f"Paper NMPC ({PAPER[T][1]} Wh)")
 ax.set_xticks(x); ax.set_xticklabels([names[k] for k in keys]); ax.set_ylabel("Energy (Wh)")
@@ -171,8 +187,8 @@ rows = [("Total energy (Wh)", [f"{M[k]['E']:,.0f}".replace(",", "\\,") + rel(k) 
         (r"$T_{\mathrm{b}}$ at the end ($^{\circ}$C)", [f"{M[k]['bat']:.1f}" for k in keys], "--"),
         ("IPOPT time, mean / max (ms)", ["--" if RUNS[k]["timing"] is None else
                                          f"{RUNS[k]['timing'][0]:.0f} / {RUNS[k]['timing'][1]:.0f}" for k in keys], "--")]
-head = {"rule": "Rule-based", "table": "NMPC, table", "nn11": r"NMPC, NN 11\,$\gamma$", "nn15": r"NMPC, NN 15\,$\gamma$"}
-sub = {"rule": "", "table": "original COM", "nn11": "original COM", "nn15": "fixed COM"}
+head = {"rule": "Rule-based", "table": "NMPC, table", "nn11": r"NMPC, NN 11\,$\gamma$", "nn15": r"NMPC, NN 15\,$\gamma$", "nn15c": r"NMPC, NN 15\,$\gamma$ (retrained)", "nn15p": r"NMPC, NN 15\,$\gamma$ (parallel)", "nn15pc": r"NMPC, NN 15\,$\gamma$ (parallel, retr.)", "nn15cp": r"NMPC, nn15c (parallel)", "nn15pw": r"NMPC, NN 15\,$\gamma$ (cabin-weighted)", "nn15ph": r"NMPC, NN 15\,$\gamma$ (heater weight 10)", "nn15pwh": r"NMPC, NN 15\,$\gamma$ (final)", "nn15v1": r"NMPC, NN 15\,$\gamma$ v1", "nn15v2": r"NMPC, NN 15\,$\gamma$ v2"}
+sub = {"rule": "", "table": "original COM", "nn11": "original COM", "nn15": "fixed COM", "nn15c": "fixed COM, +NMPC data", "nn15p": "parallel-loop COM", "nn15pc": "parallel COM, +NMPC data", "nn15cp": "parallel COM", "nn15pw": "parallel COM, cabin x4", "nn15ph": "parallel COM, heater x10", "nn15pwh": "parallel COM, cabin+heater weighted", "nn15v1": "fixed COM", "nn15v2": "parallel COM, cabin+heater weighted"}
 Tlab = f"{'-' if T else ''}{abs(T)}"
 tex = [rf"% Closed-loop NMPC results, {CYC} {T} C. Needs \usepackage{{booktabs}}.", r"\begin{table*}[t]", r"\centering",
        rf"\caption{{Closed-loop results on {CYC} at ${Tlab}\,^{{\circ}}$C (HFM as plant, $N=30$, $\Delta t=1$\,s). "

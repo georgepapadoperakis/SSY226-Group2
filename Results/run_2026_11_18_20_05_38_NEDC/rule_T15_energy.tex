@@ -1,0 +1,42 @@
+% This file was created by matlab2tikz.
+%
+\definecolor{mycolor1}{rgb}{0.00000,0.44700,0.74100}%
+%
+\begin{tikzpicture}
+
+\begin{axis}[%
+width=4.521in,
+height=3.534in,
+at={(0.758in,0.513in)},
+scale only axis,
+bar shift auto,
+xmin=-0.2,
+xmax=8.2,
+xtick={1,2,3,4,5,6,7},
+xticklabels={{Comp},{MotPump},{BatPump},{Fan},{Blower},{Heater},{Total}},
+xticklabel style={rotate=30},
+ymin=0,
+ymax=4000,
+ylabel style={font=\color{white!15!black}},
+ylabel={Energy [Wh]},
+axis background/.style={fill=white},
+title style={font=\bfseries},
+title={$\text{Energy breakdown: RULE at -15}^\circ\text{C}$},
+xmajorgrids,
+ymajorgrids
+]
+\addplot[ybar, bar width=0.8, fill=mycolor1, draw=black, area legend] table[row sep=crcr] {%
+1	2026.43012640992\\
+2	9.75782755349622\\
+3	13.2736166744947\\
+4	26.7194851551731\\
+5	1.08175237835008\\
+6	1503.33985797638\\
+7	3580.60266614781\\
+};
+\addplot[forget plot, color=white!15!black] table[row sep=crcr] {%
+-0.2	0\\
+8.2	0\\
+};
+\end{axis}
+\end{tikzpicture}%

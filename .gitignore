@@ -1,6 +1,9 @@
-# Simulation results (GBs; share separately)
-/Results/
+# Simulation results: committed, except the raw Simscape logs (~390 MB each, over GitHub's 100 MB limit)
+Results/**/simlog_*.mat
 /Data_cycles.zip
+
+# Local clean-up folder (files moved instead of deleted)
+/_to_delete/
 
 # MATLAB autosaves, build caches and run-time files
 *.asv

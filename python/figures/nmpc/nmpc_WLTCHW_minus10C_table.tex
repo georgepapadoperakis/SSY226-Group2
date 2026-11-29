@@ -5,17 +5,17 @@
 \label{tab:nmpc_WLTCHW_minus10C}
 \begin{tabular}{l ccccc}
 \toprule
- & Rule-based & NMPC, table & NMPC, NN 11\,$\gamma$ & NMPC, NN 15\,$\gamma$ & Paper NMPC \\
- &  & original COM & original COM & fixed COM &  \\
+ & Rule-based & NMPC, table & NMPC, NN 15\,$\gamma$ v1 & NMPC, NN 15\,$\gamma$ v2 & Paper NMPC \\
+ &  & original COM & fixed COM & parallel COM, cabin+heater weighted &  \\
 \midrule
-Total energy (Wh) & 3\,019 & 2\,229 ($-26.2$\,\%) & 2\,928 ($-3.0$\,\%) & 2\,671 ($-11.5$\,\%) & 2180 ($-27.8$\,\%) \\
-Compressor energy (Wh) & 1788 & 1412 & 1492 & 1164 & -- \\
-Heater energy (Wh) & 1194 & 809 & 1417 & 1492 & -- \\
-Mean $T_{\mathrm{cair}}$, 600\,s to end ($^{\circ}$C) & 20.78 & 20.76 & 20.61 & 18.70 & -- \\
-First $T_{\mathrm{cair}}\geq 20\,^{\circ}$C (s) & 852 & 869 & 845 & 2698 & -- \\
-First $T_{\mathrm{cair}}\geq 21\,^{\circ}$C (s) & 1654 & 1080 & 1124 & 3223 & -- \\
-$T_{\mathrm{b}}$ at the end ($^{\circ}$C) & 31.6 & 40.8 & 51.2 & 51.7 & -- \\
-IPOPT time, mean / max (ms) & -- & 276 / 966 & 188 / 383 & 223 / 496 & -- \\
+Total energy (Wh) & 3\,019 & 2\,229 ($-26.2$\,\%) & 2\,671 ($-11.5$\,\%) & 1\,834 ($-39.2$\,\%) & 2180 ($-27.8$\,\%) \\
+Compressor energy (Wh) & 1788 & 1412 & 1164 & 1353 & -- \\
+Heater energy (Wh) & 1194 & 809 & 1492 & 465 & -- \\
+Mean $T_{\mathrm{cair}}$, 600\,s to end ($^{\circ}$C) & 20.78 & 20.76 & 18.70 & 20.78 & -- \\
+First $T_{\mathrm{cair}}\geq 20\,^{\circ}$C (s) & 852 & 869 & 2698 & 495 & -- \\
+First $T_{\mathrm{cair}}\geq 21\,^{\circ}$C (s) & 1654 & 1080 & 3223 & 657 & -- \\
+$T_{\mathrm{b}}$ at the end ($^{\circ}$C) & 31.6 & 40.8 & 51.7 & 36.0 & -- \\
+IPOPT time, mean / max (ms) & -- & 276 / 949 & 225 / 483 & 259 / 882 & -- \\
 \bottomrule
 \end{tabular}
 \end{table*}

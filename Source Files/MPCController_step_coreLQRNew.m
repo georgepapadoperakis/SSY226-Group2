@@ -25,7 +25,7 @@ persistent built ...
     Q_s q_cab w_pwr pwrEstMax R_s Rd_s ...
     w_ySlack w_du_slack w_stateSlack_mot w_stateSlack_inv ...
     w_stateSlack_dcdc w_stateSlack_bat w_stateSlack_cab ...
-    du_max_s lambda_du int_offset int_e_prev ...
+    du_max_s lambda_du int_offset int_e_prev plantParallel ...
     K_lqr_last xT_lqr_last uT_lqr_last useGammaNet
 %% ── Build once ───────────────────────────────────────────────────────────
 if isempty(built)
@@ -48,6 +48,14 @@ if isempty(built)
         fprintf('[coreLQR] Original COM, gamma from the interpolation table (prepParaVec)\n');
     end
     idx_cmdPS = get_idx_cmdPS(Uord);
+    % COM_PLANT_PARALLEL (init_nmpc.m, model 'nn15v2'): the HFM coolant loops run in parallel whenever the
+    % NMPC is in the loop (the .slx serial/parallel switch passes its unconnected NMPC input = 0), so the prediction
+    % model gets cmdParallelSerial = 0. Cost and constraints are unchanged: the pump coupling stays on as before.
+    plantParallel = false;
+    try, plantParallel = logical(evalin('base', 'COM_PLANT_PARALLEL')); catch, end
+    if plantParallel
+        fprintf('[coreLQR] COM_PLANT_PARALLEL on: prediction model uses parallel coolant loops (pump coupling kept)\n');
+    end
 
     N  = double(evalin('base', 'N'));
     dt = double(evalin('base', 'Ts'));
@@ -285,7 +293,11 @@ if isempty(built)
                  + Usym(:,k).' * R_s * Usym(:,k);     %
 
         % Parallel/serial pump coupling
-        mPS          = Pstage(idx_cmdPS, k);
+        if plantParallel
+            mPS      = 1;                               % same coupling as before (supervisor: serial in heating)
+        else
+            mPS      = Pstage(idx_cmdPS, k);
+        end
         g{end+1}     = mPS * (Usym(3,k) - Usym(4,k));
         lbg(end+1,1) = 0;
         ubg(end+1,1) = 0;
@@ -591,6 +603,9 @@ for i = 1:N
         pk_col = prev_Pk(:,i);
     end
     Pk(:,i) = pk_col;
+end
+if plantParallel
+    Pk(idx_cmdPS, :) = 0;                               % the plant's real valve state (parallel)
 end
 prev_Pk = Pk;
 

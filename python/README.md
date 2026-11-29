@@ -6,11 +6,18 @@ from the current state, the ambient temperature and the planned inputs. Two vers
 
 | Model | COM | Tuning parameters | File (Python / MATLAB) |
 |---|---|---|---|
+| **nn15 v2** | fixed COM, parallel coolant loops under the NMPC (main model, MATLAB `comModel 'nn15v2'`) | 15 γ | `models/nn15v2/gamma15_fixed_com.pt` / `.mat` |
 | **nn11** | original COM (as in the paper) | 11 γ | `models/gamma11_original_com.pt` / `.mat` |
-| **nn15** | fixed COM (heat-exchanger, cabin and heater fixes, no extra states) | 15 γ | `models/gamma15_fixed_com.pt` / `.mat` |
+| **nn15 v1** | fixed COM (heat-exchanger, cabin and heater fixes, no extra states), before the 29 Nov fixes (MATLAB `'nn15v1'`) | 15 γ | `models/gamma15_fixed_com.pt` / `.mat` |
 | table | original COM | 11 γ from the paper's interpolation table | `../Data/tunedVariables_minus5_minus10.mat` |
 
 The networks are trained end-to-end through the COM (PyTorch) on rule-based simulations of the Simscape model (HFM).
+
+The network v2 was trained (warm start from a 15-γ network retrained on NMPC data) on the 18 rule-based
+training runs + 5 closed-loop NMPC runs (`data_cache/CNN11_*`, `CNN15_*` at −5/−15/−20 °C, loop state parallel),
+with `GAMMA_STATE_W=8:4,7:2` (cabin air ×4, cabin interior ×2 in the loss) and `GAMMA_CL_REPEAT=3`
+(`train_gamma15_step2_fixed_com.py 80 60 warm`, `GAMMA_DATA=rule+closedloop`). Training log and evaluation:
+`results/nn15v2_training/`. The intermediate networks of that chain are not kept in this branch.
 
 ## Setup
 
@@ -28,6 +35,11 @@ python test_models_open_loop.py       # 2. table / nn11 / nn15 on the 8 test run
 python make_figures_open_loop.py      # 3. LaTeX figures and tables of test 2  -> figures/open_loop/
 python make_figures_nmpc.py           # 4. closed-loop figures from MATLAB runs -> figures/nmpc/   (needs ../Results)
 ```
+
+Networks v1 and v2: `python test_nn15v2_open_loop.py` (table / v1 / v2 on the 8 test runs; with `TEST_SET=closedloop`
+on the −10 °C NMPC runs), then `python make_figures_open_loop_nn15v2.py` (`OPEN_LOOP_SET=closedloop` for the NMPC
+runs) → `figures/open_loop_nn15v2/`, `figures/open_loop_nn15v2_nmpc_runs/`. Expected (8 test runs, 30-s horizon RMSE /
+1-h free run MAE): cabin air 0.23 K / 0.45 °C, battery 0.03 K, p_out 0.84 / 1.08 bar.
 
 Expected result of step 2 (8 test runs, none used in training):
 
@@ -70,12 +82,15 @@ Components = mean over motor, inverter, DC-DC and battery temperature.
 | `train_gamma15_step2_fixed_com.py` | Training 15 γ, step 2 (~60 min): fixed COM + γ13–γ15 → `models/gamma15_fixed_com.pt`. |
 | `notebook_gamma_network.ipynb` | The development notebook (first WLTCHW-only network, multi-cycle experiment). |
 | `report_cycles_experiment.py` | Tables/figures for section 6 of the notebook. |
-| `models/history/` | Intermediate networks of the training chain (needed to retrain), incl. the first WLTCHW-only network. |
+| `models/nn15v2/` | The 15-γ network v2 (main NMPC model, `comModel 'nn15v2'`). `models/gamma15_fixed_com.*` is v1. |
+| `test_nn15v2_open_loop.py`, `make_figures_open_loop_nn15v2.py` | Open-loop tests + figures of v1 and v2 (rule-based test runs and −10 °C NMPC runs). |
+| `eval_parallel_fix.py` | 30-s RMSE and cabin bias of v1 / v2 along the −10 °C NMPC runs. |
 | `results/` | Outputs of the tests and the training evaluation. |
 
 ## Retraining
 
-The training scripts overwrite the files in `models/`. After retraining, run `python export_networks_to_matlab.py`
+Note: `models/history/` (intermediate networks) is not kept in this branch, so the chain below needs its first
+steps rerun from scratch. The training scripts overwrite the files in `models/`. After retraining, run `python export_networks_to_matlab.py`
 so MATLAB uses the new weights, and check with `gamma_network()` in MATLAB (prints PASS).
 Order: `train_gamma11_step1_base` → `train_gamma11_step2_startup` → `train_gamma15_step1_gamma12` → `train_gamma15_step2_fixed_com`.
 

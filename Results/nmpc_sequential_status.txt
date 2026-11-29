@@ -1,0 +1,43 @@
+29-Nov-2026 00:04:39: running 1/2 nn11 at -15 °C (0 min so far)
+29-Nov-2026 00:08:32: running 1/2 nn11 at -15 °C (0 min so far)
+29-Nov-2026 00:48:09: DONE nn11 (40 min so far)
+29-Nov-2026 00:48:09: running 2/2 nn15 at -15 °C (40 min so far)
+29-Nov-2026 01:27:35: DONE nn15 (79 min so far)
+29-Nov-2026 01:27:35: ALL FINISHED in 79 min
+29-Nov-2026 01:27:35: running 1/2 nn11 at -20 °C (0 min so far)
+29-Nov-2026 02:08:12: DONE nn11 (41 min so far)
+29-Nov-2026 02:08:12: running 2/2 nn15 at -20 °C (41 min so far)
+29-Nov-2026 02:52:15: DONE nn15 (85 min so far)
+29-Nov-2026 02:52:15: ALL FINISHED in 85 min
+29-Nov-2026 02:52:16: running 1/2 nn11 at -5 °C (0 min so far)
+29-Nov-2026 02:53:39: FAILED nn11: Error due to multiple causes.
+29-Nov-2026 02:53:39: running 2/2 nn15 at -5 °C (1 min so far)
+29-Nov-2026 03:32:53: DONE nn15 (41 min so far)
+29-Nov-2026 03:32:53: ALL FINISHED in 41 min
+29-Nov-2026 06:39:58: running 1/2 nn11c at -10 °C (0 min so far)
+29-Nov-2026 07:07:50: FAILED nn11c: Error due to multiple causes.
+29-Nov-2026 07:07:50: running 2/2 nn15c at -10 °C (28 min so far)
+29-Nov-2026 07:48:33: DONE nn15c (69 min so far)
+29-Nov-2026 07:48:33: ALL FINISHED in 69 min
+29-Nov-2026 10:30:12: running 1/1 nn15p at -10 °C (0 min so far)
+29-Nov-2026 11:08:45: running 1/1 nn15p at -10 °C (0 min so far)
+29-Nov-2026 11:46:53: DONE nn15p (38 min so far)
+29-Nov-2026 11:46:53: ALL FINISHED in 38 min
+29-Nov-2026 12:03:47: running 1/1 nn15pc at -10 °C (0 min so far)
+29-Nov-2026 12:03:54: running 1/1 nn15pc at -10 °C (0 min so far)
+29-Nov-2026 12:12:28: FAILED nn15pc: Simulation aborted
+29-Nov-2026 12:12:28: ALL FINISHED in 9 min
+29-Nov-2026 12:41:18: DONE nn15pc (37 min so far)
+29-Nov-2026 12:41:18: ALL FINISHED in 37 min
+29-Nov-2026 12:51:41: running 1/1 nn15cp at -10 °C (0 min so far)
+29-Nov-2026 13:29:44: DONE nn15cp (38 min so far)
+29-Nov-2026 13:29:44: ALL FINISHED in 38 min
+29-Nov-2026 14:42:31: running 1/1 nn15pw at -10 °C (0 min so far)
+29-Nov-2026 15:17:58: DONE nn15pw (35 min so far)
+29-Nov-2026 15:17:58: ALL FINISHED in 35 min
+29-Nov-2026 15:28:26: running 1/1 nn15ph at -10 °C (0 min so far)
+29-Nov-2026 16:05:30: DONE nn15ph (37 min so far)
+29-Nov-2026 16:05:30: ALL FINISHED in 37 min
+29-Nov-2026 17:26:46: running 1/1 nn15pwh at -10 °C (0 min so far)
+29-Nov-2026 18:07:03: DONE nn15pwh (40 min so far)
+29-Nov-2026 18:07:03: ALL FINISHED in 40 min

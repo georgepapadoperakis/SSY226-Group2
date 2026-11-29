@@ -59,6 +59,9 @@ def pre(net):
 if __name__ == "__main__":
     W = test_windows()
     for loader, name in ((load_gamma11, "gamma11_original_com"), (load_gamma15, "gamma15_fixed_com")):
+        if not (MODELS / f"{name}.pt").exists():            # e.g. models/parallel/ has only the 15-γ network
+            print(f"skipped {MODELS / f'{name}.pt'} (not there)")
+            continue
         d = torch.load(MODELS / f"{name}.pt", weights_only=False)
         net, _ = loader()
         export(net, d["mu"], d["sd"], MODELS / f"{name}.mat", W)

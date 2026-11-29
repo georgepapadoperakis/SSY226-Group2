@@ -1,0 +1,42 @@
+% This file was created by matlab2tikz.
+%
+\definecolor{mycolor1}{rgb}{0.00000,0.44700,0.74100}%
+%
+\begin{tikzpicture}
+
+\begin{axis}[%
+width=4.521in,
+height=3.534in,
+at={(0.758in,0.513in)},
+scale only axis,
+bar shift auto,
+xmin=-0.2,
+xmax=8.2,
+xtick={1,2,3,4,5,6,7},
+xticklabels={{Comp},{MotPump},{BatPump},{Fan},{Blower},{Heater},{Total}},
+xticklabel style={rotate=30},
+ymin=0,
+ymax=3000,
+ylabel style={font=\color{white!15!black}},
+ylabel={Energy [Wh]},
+axis background/.style={fill=white},
+title style={font=\bfseries},
+title={$\text{Energy breakdown: NMPC at -10}^\circ\text{C}$},
+xmajorgrids,
+ymajorgrids
+]
+\addplot[ybar, bar width=0.8, fill=mycolor1, draw=black, area legend] table[row sep=crcr] {%
+1	1332.60015191999\\
+2	2.66058923893651\\
+3	2.11584821168369\\
+4	6.15798888234043\\
+5	4.17792485997818\\
+6	1281.94028344276\\
+7	2629.65278655569\\
+};
+\addplot[forget plot, color=white!15!black] table[row sep=crcr] {%
+-0.2	0\\
+8.2	0\\
+};
+\end{axis}
+\end{tikzpicture}%

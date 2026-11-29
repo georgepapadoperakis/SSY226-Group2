@@ -43,7 +43,7 @@ FREE_T_HELDOUT = (0, 5, 7, 10, 12, 15, 20, 25, 30)
 
 DATA, RESULTS = REPO / "Data", REPO / "Results"       # Results/ (MATLAB exports) is optional: data_cache/ is enough
 CACHE = Path(os.environ.get("PARTB_CACHE", DATA_CACHE))
-OLD_MODEL = MODELS / "history" / "gamma11_wltchw_only_17nov.pt"
+OLD_MODEL = HERE / "models" / "history" / "gamma11_wltchw_only_17nov.pt"   # always the z-score original
 NEW_MODEL = MODELS / "history" / "gamma11_step1_base.pt"
 OUT = RESULTS_PY / "cycles_experiment_results.pt"
 if QUICK:
@@ -66,10 +66,15 @@ log(f"torch {torch.__version__}, threads {torch.get_num_threads()}, budget {TOTA
 PB = load_all_profiles(DATA, RESULTS, CACHE, cycles=ALL_CYCLES)
 keys_of = lambda cycles, temps: [profile_key(T, c) for c in cycles for T in temps if profile_key(T, c) in PB]
 train_keys = keys_of(TRAIN_CYCLES, TRAIN_T)
+if DATA_MODE == "rule+closedloop":               # GAMMA_DATA=rule+closedloop: add the NMPC runs (not -10 °C)
+    PB.update(load_profiles(CL_TRAIN_KEYS + CL_TEST_KEYS))
+    train_keys += CL_TRAIN_KEYS
 missing = [profile_key(T, c) for c in ALL_CYCLES for T in TRAIN_T + TEST_T if profile_key(T, c) not in PB]
 log(f"{len(PB)} profiles loaded; training on {len(train_keys)}; missing: {missing or 'none'}")
 
 def group(key):
+    if isinstance(key, str) and key.startswith("C"):
+        return "closed loop, train" if key in CL_TRAIN_KEYS else "closed loop, test"
     cyc = PB[key]["cycle"]; T = abs(PB[key]["Tamb"])
     seen_c = cyc in TRAIN_CYCLES; seen_T = round(T) in TRAIN_T
     return {(True, True): "train", (True, False): "unseen temperature",

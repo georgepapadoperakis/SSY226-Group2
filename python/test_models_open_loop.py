@@ -24,7 +24,8 @@ from gamma_freerun import *
 torch.set_grad_enabled(False)
 QUICK = len(sys.argv) > 1 and sys.argv[1] == "quick"
 S_FREE = 600 if QUICK else 3600
-OUT = RESULTS_PY / ("open_loop_test_results_quick.pt" if QUICK else "open_loop_test_results.pt")
+_SUFFIX = "_closedloop" if TEST_KEYS == CL_TEST_KEYS and CL_TEST_KEYS else ""   # TEST_SET=closedloop
+OUT = RESULTS_PY / (f"open_loop_test_results{_SUFFIX}_quick.pt" if QUICK else f"open_loop_test_results{_SUFFIX}.pt")
 METHODS = ("table", "nn11", "nn15")
 NAMES = {"table": "Table, original COM", "nn11": "NN 11 γ, original COM", "nn15": "NN 15 γ, fixed COM"}
 

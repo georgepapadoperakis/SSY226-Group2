@@ -911,11 +911,11 @@ end
 function cmp = heaterMdl(mdlInput, estimatedParams, controlOut, cmp, P)
     heaterEfficiency = 0.85;
     heatTransferCorrection = 1.5;
-    if nargin >= 5 && numel(P) >= 15             % fixes: all heater power into the coolant (HFM ~99 %)
+    fix = nargin >= 5 && numel(P) >= 15;
+    if fix                                       % fixes: all heater power into the coolant (HFM ~99 %)
         heaterEfficiency = 1.0;  heatTransferCorrection = 1.0;
     end
 
-    clntTinK = cmp.chiller.output.clntToutK;
     clntMf   = cmp.batPump.output.clntMf;
     clntCp   = estimatedParams.clntCp;
 
@@ -923,6 +923,20 @@ function cmp = heaterMdl(mdlInput, estimatedParams, controlOut, cmp, P)
 
     denominator = heatTransferCorrection*clntMf*clntCp;
     delta_T = heaterActualPowerW / (denominator + 1e-6);
+
+    % Heater inlet (29 Nov 2026 fix, same as com_torch.heaterMdl). Serial (cmdParallelSerial = 1): the HTX/chiller
+    % outlet, as before. Parallel (0): the battery loop is closed on itself (heater -> battery || DC-DC -> heater),
+    % as in the HFM. The original COM fed the HTX outlet into the heater in both modes.
+    if fix, g7 = P(7); else, g7 = []; end
+    m_dcdc = 0.11*clntMf;  m_bat = clntMf - m_dcdc;
+    [a_b, b_b] = local_branch_affine_bat(cmp, estimatedParams, m_bat, clntCp, mdlInput.state.batT, g7);
+    [a_d, b_d] = local_branch_affine_dcdc(cmp, estimatedParams, m_dcdc, clntCp, mdlInput.state.dcdcT);
+    w_b   = m_bat/(m_bat + m_dcdc + 1e-12);
+    a_mix = w_b*a_b + (1 - w_b)*a_d;
+    b_mix = w_b*b_b + (1 - w_b)*b_d;
+    T_in_self = (b_mix + a_mix*delta_T) / (1 - a_mix + 1e-9);
+    ps = controlOut.cmdParallelSerial;
+    clntTinK = ps*cmp.chiller.output.clntToutK + (1 - ps)*T_in_self;
 
     clntToutK = clntTinK + delta_T;
 
@@ -1234,7 +1248,12 @@ function cmp = pwrEstimation(mdlInput, estimatedParams, controlOut, cmp)
     cmp.pwrEst.out.pwrBlowElec    = blowerPwr;
     cmp.pwrEst.out.pwrPumpMotElec = motPump_pwrEst;
     cmp.pwrEst.out.pwrPumpBatElec = batpump_pwrEst;
+    % HEATER_PWR_WEIGHT (init_nmpc, model 'nn15v2' = 10; default 1): weight of the heater in the model's power estimate
+    % pwrTem, the energy term the NMPC minimises. > 1 makes heater energy count more in the prediction.
+    kHeater = 1;
+    try, kHeater = double(evalin('base', 'HEATER_PWR_WEIGHT')); catch, end
+    if isempty(kHeater) || ~isfinite(kHeater), kHeater = 1; end
     cmp.pwrEst.out.pwrTem         = p_comElecDemand + blowerPwr ...
                                   + motPump_pwrEst + batpump_pwrEst ...
-                                  + mdlInput.u.heaterPwr + radFan_pwrEst;
+                                  + kHeater*mdlInput.u.heaterPwr + radFan_pwrEst;
 end

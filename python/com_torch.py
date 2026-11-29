@@ -124,7 +124,7 @@ def com_xdot(x, u, est, ctrl, gamma, return_outputs=False):
 
     htxMdl(s, uu, e, c, cmp, P)
     cmp.chiller = _S(clntToutK=cmp.htx.clntToutK)                   # chillerMdl: output = input (inactive)
-    heaterMdl(s, uu, e, c, cmp)
+    heaterMdl(s, uu, e, c, cmp, P)
 
     batMdl(s, uu, e, c, cmp, P)
     dcdcMdl(s, uu, e, c, cmp, P)
@@ -500,11 +500,25 @@ def condEvapMdl(s, uu, e, c, cmp):
     cmp.condEvap = _S(refToutK=refToutK, airToutK=airToutK, qActualW=qActual)
 
 
-def heaterMdl(s, uu, e, c, cmp):
+def heaterMdl(s, uu, e, c, cmp, P=None):
     heaterEfficiency, heatTransferCorrection = (1.0, 1.0) if FIXES["on"] else (0.85, 1.5)
-    clntTinK = cmp.chiller.clntToutK
     clntMf = cmp.batPump.clntMf
     delta_T = heaterEfficiency * uu.heaterPwr / (heatTransferCorrection * clntMf * e.clntCp + 1e-6)
+    # Heater inlet (29 Nov 2026 fix). Serial (cmdParallelSerial = 1): the motor loop / HTX outlet, as before.
+    # Parallel (0): the battery loop is closed on itself (heater -> battery || DC-DC -> heater), as in the HFM.
+    # The original COM fed the HTX outlet into the heater in both modes. Rule-based runs are always serial, so they
+    # are unchanged; the HFM runs parallel whenever the NMPC is in the loop (switch input unconnected in the .slx).
+    ps = c.cmdParallelSerial
+    m_dcdc = 0.11 * clntMf
+    m_bat = clntMf - m_dcdc
+    g7 = P[7] if (FIXES["on"] and P is not None) else None
+    a_b, b_b = local_branch_affine_bat(e, m_bat, e.clntCp, s.batT, g7)
+    a_d, b_d = local_branch_affine_dcdc(m_dcdc, e.clntCp, s.dcdcT)
+    w = m_bat / (m_bat + m_dcdc + 1e-12)
+    a_mix = w * a_b + (1 - w) * a_d
+    b_mix = w * b_b + (1 - w) * b_d
+    T_in_self = (b_mix + a_mix * delta_T) / (1 - a_mix + 1e-9)      # T_in = a_mix (T_in + ΔT) + b_mix
+    clntTinK = ps * cmp.chiller.clntToutK + (1 - ps) * T_in_self
     cmp.heater = _S(clntToutK=clntTinK + delta_T, clntTinK=clntTinK)
 
 

@@ -1,0 +1,83 @@
+[29/11/2026 13:49:32.41] started 
+[29/11/2026 13:49:32.41] 0/4 save nn15pc, caches 
+        1 file(s) copied.
+        1 file(s) copied.
+  closed-loop run CNN15CP_10: run_2026_11_29_12_51_42_WLTCHW_nmpc-nn15cp\training_data_nmpc_T10_WLTCHW.mat -> CNN15CP_minus10C.pt (21 s)
+  closed-loop run CNN15PC_10: run_2026_11_29_12_03_55_WLTCHW_nmpc-nn15pc\training_data_nmpc_T10_WLTCHW.mat -> CNN15PC_minus10C.pt (21 s)
+  closed-loop run CNN15P_10: run_2026_11_29_11_09_08_WLTCHW_nmpc-nn15p\training_data_nmpc_T10_WLTCHW.mat -> CNN15P_minus10C.pt (21 s)
+closed-loop runs: 12 ['CNN11_10', 'CNN11_15', 'CNN11_20', 'CNN15CP_10', 'CNN15C_10', 'CNN15PC_10', 'CNN15P_10', 'CNN15_10', 'CNN15_15', 'CNN15_20', 'CNN15_5', 'CTABLE_10']
+[29/11/2026 13:50:41.06] 1/4 copy start networks 
+        1 file(s) copied.
+        1 file(s) copied.
+[29/11/2026 13:50:41.09] 2/4 train_gamma15_step2_fixed_com.py 80 60 warm  (W 8:4,7:2, CL x3) 
+[  0.0 min] baseline: γ12 network on the original COM, 1-h free runs of the 8 test runs
+[  0.6 min] warm start from C:\Users\abdir\Documents\Project_LP2\SSY226-Group2\python\models\parallel_w\gamma15_fixed_com.pt
+[  0.6 min] γ12 network + γ13..15 = 1 on the fixed COM (before fine-tuning)
+[  1.2 min]   orig COM          comp 2.31 °C  cab air 1.37 °C  p_in 0.29 bar  p_out 1.51 bar  |p_in drift| 0.34 bar/h
+[  1.2 min]   fixed, untrained  comp 0.48 °C  cab air 0.55 °C  p_in 0.05 bar  p_out 1.29 bar  |p_in drift| 0.10 bar/h
+[  1.2 min] step 1/3: 300 s windows, all 15 γ (warm start)
+  iter    0  loss   0.4778  lr 2.0e-03      6s
+  iter   10  loss   0.3092  lr 2.0e-03     63s
+  iter   20  loss   0.3378  lr 2.0e-03    127s
+  iter   30  loss   0.3393  lr 2.0e-03    189s
+  iter   40  loss   4.0065  lr 2.0e-03    256s
+  iter   50  loss   2.1349  lr 2.0e-03    317s
+  iter   60  loss   0.2677  lr 2.0e-03    378s
+  iter   70  loss   0.2911  lr 2.0e-03    438s
+  iter   80  loss   1.1961  lr 2.0e-03    499s
+  iter   90  loss   0.4186  lr 2.0e-03    559s
+  iter  100  loss   1.0063  lr 2.0e-03    620s
+  iter  110  loss   0.8132  lr 1.0e-03    681s
+  iter  120  loss   0.3310  lr 1.0e-03    741s
+  iter  130  loss   0.2816  lr 5.0e-04    803s
+  iter  140  loss   0.2483  lr 2.5e-04    864s
+  iter  149  loss   0.2680  lr 2.5e-04    918s
+[ 16.6 min] step 2/3: 300 s windows incl. start-up, p_out at 3 bar
+  iter    0  loss   0.2704  lr 1.0e-03      6s
+  iter   10  loss   0.7721  lr 1.0e-03     69s
+  iter   20  loss   0.3017  lr 1.0e-03    129s
+  iter   30  loss   0.4516  lr 1.0e-03    189s
+  iter   40  loss   0.3500  lr 1.0e-03    249s
+  iter   50  loss   0.3066  lr 1.0e-03    309s
+  iter   59  loss   0.9052  lr 1.0e-03    363s
+[ 22.7 min] step 3/3: free-run fine-tuning (γ12 recipe), 80 iterations
+[ 23.5 min]   iter   0  loss 0.6571  start-up 1.3377  mid-run 0.3247  windows 0.3089  mean γ12 0.61     34s
+[ 26.7 min]   iter   5  loss 0.3429  start-up 0.4309  mid-run 0.2782  windows 0.3197  mean γ12 0.60    222s
+[ 29.9 min]   iter  10  loss 0.8396  start-up 0.4712  mid-run 0.6062  windows 1.4414  mean γ12 0.60    417s
+[ 33.2 min]   iter  15  loss 0.3040  start-up 0.3312  mid-run 0.3170  windows 0.2636  mean γ12 0.60    615s
+[ 36.5 min]   iter  20  loss 0.2760  start-up 0.3546  mid-run 0.2299  windows 0.2435  mean γ12 0.61    813s
+[ 39.8 min]   iter  25  loss 0.5206  start-up 0.4497  mid-run 0.6916  windows 0.4205  mean γ12 0.61   1010s
+[ 43.1 min]   iter  30  loss 0.2738  start-up 0.2395  mid-run 0.2778  windows 0.3041  mean γ12 0.61   1209s
+[ 46.5 min]   iter  35  loss 0.3162  start-up 0.4720  mid-run 0.1950  windows 0.2815  mean γ12 0.62   1411s
+[ 49.9 min]   iter  40  loss 1.6977  start-up 0.5568  mid-run 0.1335  windows 4.4029  mean γ12 0.60   1614s
+[ 49.9 min]   time budget reached after 41 iterations
+[ 49.9 min] saved C:\Users\abdir\Documents\Project_LP2\SSY226-Group2\python\models\parallel_w\gamma15_fixed_com.pt; evaluating
+[ 50.6 min]   fixed, trained    comp 0.60 °C  cab air 0.45 °C  p_in 0.05 bar  p_out 1.08 bar  |p_in drift| 0.10 bar/h
+[ 50.6 min] saved C:\Users\abdir\Documents\Project_LP2\SSY226-Group2\python\results\parallel_w\gamma15_training_eval.pt
+[29/11/2026 14:41:19.30] 3/4 export_networks_to_matlab.py 
+skipped C:\Users\abdir\Documents\Project_LP2\SSY226-Group2\python\models\parallel_w\gamma11_original_com.pt (not there)
+saved C:\Users\abdir\Documents\Project_LP2\SSY226-Group2\python\models\parallel_w\gamma15_fixed_com.mat  (15 γ, 200 test cases)
+[29/11/2026 14:41:23.85] 4/4 eval_parallel_fix.py 
+closed-loop test runs: ['CTABLE_10', 'CNN11_10', 'CNN15_10', 'CNN15C_10', 'CNN15P_10', 'CNN15PC_10', 'CNN15CP_10']
+30-s RMSE (K, bar)                             T_mot   T_inv  T_dcdc     T_b  T_cair    p_in   p_out
+nn15    NMPC -10 °C, parallel (real)            0.35    1.68    1.15    0.04    0.84    0.09    1.47
+nn15    NMPC -10 °C, serial (old)               2.87    3.17   10.31    0.77    0.84    0.09    1.47
+nn15    rule-based test runs                    0.06    0.16    0.24    0.02    0.24    0.03    0.60
+nn15c   NMPC -10 °C, parallel (real)            1.39    0.69    1.29    0.03    0.52    0.09    1.33
+nn15c   NMPC -10 °C, serial (old)              12.24    4.71    9.25    0.66    0.52    0.09    1.33
+nn15c   rule-based test runs                    0.15    0.25    0.36    0.04    0.31    0.03    0.63
+nn15pc  NMPC -10 °C, parallel (real)            0.30    0.69    1.06    0.02    0.52    0.09    1.31
+nn15pc  NMPC -10 °C, serial (old)               3.96    7.45    8.00    0.55    0.52    0.09    1.31
+nn15pc  rule-based test runs                    0.06    0.17    0.26    0.02    0.21    0.03    0.62
+nn15pw  NMPC -10 °C, parallel (real)            0.25    0.81    0.97    0.02    0.44    0.09    1.22
+nn15pw  NMPC -10 °C, serial (old)               3.68    8.11    7.61    0.54    0.44    0.09    1.22
+nn15pw  rule-based test runs                    0.07    0.20    0.24    0.03    0.16    0.03    0.59
+
+cabin-air bias, mean predicted - actual 30-s change (K), NMPC -10 °C runs, parallel
+             0-120 s   120-300 s  300-1200 s 1200-2400 s 2400-3600 s
+nn15           +1.74       +1.93       +1.02       +0.80       +0.92
+nn15c          -0.45       -0.38       -0.20       +0.04       +0.15
+nn15pc         +0.06       -0.24       -0.51       +0.23       +0.30
+nn15pw         -1.23       -0.33       -0.19       -0.02       -0.03
+saved C:\Users\abdir\Documents\Project_LP2\SSY226-Group2\python\results\parallel_fix_eval.pt
+[29/11/2026 14:42:02.68] ALL DONE 

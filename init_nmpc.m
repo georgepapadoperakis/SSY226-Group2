@@ -67,19 +67,38 @@ assignin('base','Stuned', Stuned);
 
 
 % ── Prediction model of the NMPC (COM + where its tuning parameters come from) ──────────────────────────
+%   'nn15v2' MAIN MODEL (29 Nov 2026): fixed COM, 15 tuning parameters from the gamma network v2
+%            (python/models/nn15v2/gamma15_fixed_com.mat), the plant's real coolant-loop state (parallel, below)
+%            and heater weight 10 in the model's power estimate. -10 °C WLTCHW: 1834 Wh, -39.2 % vs rule-based.
 %   'table'  original COM, 11 tuning parameters from the interpolation table prepParaVec (paper setup)
-%   'nn11'   original COM, 11 tuning parameters from the gamma network  (python/models/gamma11_original_com.mat)
-%   'nn15'   fixed COM,    15 tuning parameters from the gamma network  (python/models/gamma15_fixed_com.mat)
+%   'nn11'   original COM, 11 tuning parameters from the gamma network (python/models/gamma11_original_com.mat)
+%   'nn15v1' fixed COM,    15 tuning parameters from the gamma network v1 (before the 29 Nov fixes)
+%            (python/models/gamma15_fixed_com.mat)
 % RunThermalComparison sets COM_MODEL in the base workspace (from its comModel argument or this line) and then runs
 % init_nmpc, so that value wins. When you run init_nmpc by hand after editing this line, first: clear COM_MODEL
-COM_MODEL = 'nn15';
+COM_MODEL = 'nn15v2';
 if evalin('base', 'exist(''COM_MODEL'', ''var'')'), COM_MODEL = evalin('base', 'COM_MODEL'); end
+% GAMMA_MODEL_DIR: subfolder of python/models/ with the network (read by gamma_network.m); '' = python/models/.
+GAMMA_MODEL_DIR = '';
+% COM_PLANT_PARALLEL: with the NMPC in the loop the HFM coolant loops run in PARALLEL (in the .slx the
+% serial/parallel switch passes its unconnected NMPC input = 0), while the supervisor says serial.
+% true = the prediction model uses the parallel loop state (MPCController_step_coreLQRNew.m).
+COM_PLANT_PARALLEL = false;
+% HEATER_PWR_WEIGHT: weight of the heater power in the model's power estimate (dynamics_mexfreeNew.m pwrEstimation,
+% the energy term of the NMPC cost). 1 = unchanged.
+HEATER_PWR_WEIGHT = 1;
 switch lower(COM_MODEL)
+    case 'nn15v2', COM_FIXES = true;  USE_GAMMANET = true; GAMMA_MODEL_DIR = 'nn15v2';
+                   COM_PLANT_PARALLEL = true; HEATER_PWR_WEIGHT = 10;
     case 'table', COM_FIXES = false; USE_GAMMANET = false;
     case 'nn11',  COM_FIXES = false; USE_GAMMANET = true;
-    case 'nn15',  COM_FIXES = true;  USE_GAMMANET = true;
-    otherwise, error('init_nmpc:badModel', 'COM_MODEL must be ''table'', ''nn11'' or ''nn15'' (got ''%s'').', COM_MODEL);
+    case 'nn15v1', COM_FIXES = true; USE_GAMMANET = true;
+    otherwise, error('init_nmpc:badModel', ...
+        'COM_MODEL must be ''nn15v2'', ''nn15v1'', ''nn11'' or ''table'' (got ''%s'').', COM_MODEL);
 end
+assignin('base', 'GAMMA_MODEL_DIR', GAMMA_MODEL_DIR);
+assignin('base', 'COM_PLANT_PARALLEL', COM_PLANT_PARALLEL);
+assignin('base', 'HEATER_PWR_WEIGHT', HEATER_PWR_WEIGHT);
 assignin('base', 'COM_MODEL', lower(COM_MODEL));
 assignin('base', 'COM_FIXES', COM_FIXES);          % used by create_dynamics_nmpcNew.m and gamma_network.m
 assignin('base', 'USE_GAMMANET', USE_GAMMANET);    % used by MPCController_step_coreLQRNew.m

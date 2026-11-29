@@ -20,11 +20,15 @@ function tune = gamma_network(x, Tamb_C, Uplan, motQ, invQ, batI)
     persistent net netName
     comFixes = true;
     try, comFixes = logical(evalin('base', 'COM_FIXES')); catch, end
+    modelDir = '';                                                   % '' or 'closedloop' (init_nmpc, from COM_MODEL)
+    try, modelDir = char(evalin('base', 'GAMMA_MODEL_DIR')); catch, end
     if comFixes, name = 'gamma15_fixed_com.mat'; else, name = 'gamma11_original_com.mat'; end
-    if isempty(net) || ~strcmp(netName, name)                       % (re)load when the COM switch changes
+    name = fullfile(modelDir, name);
+    if isempty(net) || ~strcmp(netName, name)                       % (re)load when the COM switch or folder changes
         repoRoot = fileparts(fileparts(mfilename('fullpath')));      % this file is in "Source Files"
         net = load(fullfile(repoRoot, 'python', 'models', name));
         netName = name;
+        fprintf('[gamma_network] loaded python/models/%s\n', strrep(name, '\', '/'));
     end
 
     if nargin == 0

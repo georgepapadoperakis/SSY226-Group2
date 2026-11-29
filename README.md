@@ -14,39 +14,57 @@ The framework coordinates six thermal actuators (compressor, cabin blower, motor
 ## SSY226 group project: neural-network tuning parameters for the COM
 
 The NMPC predicts with a control-oriented model (COM) whose tuning parameters γ the paper looks up in an
-interpolation table. This branch adds a neural network that computes γ instead, plus a fixed COM version.
-The NMPC can run with three prediction models:
+interpolation table. This branch adds a neural network that computes γ instead, a fixed COM, and the main model
+`nn15v2` below. The NMPC can run with four prediction models (`comModel`, default `'nn15v2'` in `init_nmpc.m`):
 
 | `comModel` | COM | Tuning parameters |
 |---|---|---|
+| **`'nn15v2'`** | fixed COM + the plant's real coolant-loop state (parallel) + heater weight 10 in the power estimate | 15 γ from the network v2, `python/models/nn15v2/gamma15_fixed_com.mat` |
 | `'table'` | original (paper) | 11 γ from the interpolation table `prepParaVec` (the paper's setup) |
-| `'nn11'` | original (paper) | 11 γ from the network `python/models/gamma11_original_com.mat` |
-| `'nn15'` | fixed (heat-exchanger, cabin and heater fixes, no extra states) | 15 γ from `python/models/gamma15_fixed_com.mat` |
+| `'nn11'` | original (paper) | 11 γ from `python/models/gamma11_original_com.mat` |
+| `'nn15v1'` | fixed COM (heat-exchanger, cabin and heater fixes) | 15 γ from the network v1, `python/models/gamma15_fixed_com.mat` (before the fixes below) |
 
-**Closed loop in MATLAB R2024b** (from the repo root):
+**Result (WLTCHW, −10 °C, 1 h, `Results/`):**
+
+| | Total | vs rule-based | Compressor | Heater | Mean cabin (10 min–end) | Cabin ≥ 21 °C after |
+|---|---|---|---|---|---|---|
+| Rule-based | 3019 Wh | — | 1788 Wh | 1194 Wh | 20.78 °C | 28 min |
+| NMPC, table (paper setup) | 2229 Wh | −26.2 % | 1412 Wh | 809 Wh | 20.76 °C | 18 min |
+| NMPC, nn15v1 | 2671 Wh | −11.5 % | 1164 Wh | 1492 Wh | 18.70 °C | 54 min |
+| **NMPC, nn15v2** | **1834 Wh** | **−39.2 %** | 1353 Wh | 465 Wh | 20.78 °C | 11 min |
+
+**Reproduce in MATLAB R2024b** (from the repo root, ~40 min):
 
 ```matlab
-RunAllComModels                                         % WLTCHW -10 °C: rule + NMPC table/nn11/nn15 (~1 h 45 min)
-RunAllComModels(-7, 'UDDS')                             % other temperature / drive cycle
-RunThermalComparison('nmpc', -10, 'WLTCHW', false, 'nn15')   % one NMPC run with one model (~30 min)
+reproduce_nn15v2                                        % NMPC 'nn15v2', WLTCHW -10 °C; prints the energy vs the reference
+RunThermalComparison('rule', -10, 'WLTCHW', false)       % rule-based baseline (~4 min)
+RunAllComModels                                          % rule + NMPC table/nn11/nn15v1/nn15v2 (~2 h 30 min)
 ```
 
-Each run gets a folder named after what was run, e.g. `Results/run_<time>_WLTCHW_rule`,
-`Results/run_<time>_WLTCHW_nmpc-nn15`. Then, in the `python` folder: `python make_figures_nmpc.py`
-(energy, cabin, battery and inputs of all runs in one figure, plus a LaTeX table → `python/figures/nmpc/`).
-The default model for plain `RunThermalComparison` calls is the `COM_MODEL = ...` line in `init_nmpc.m`.
+Then, in the `python` folder: `python make_figures_nmpc.py` (rule, table, nn15v1 and nn15v2 in one figure plus a
+LaTeX table → `python/figures/nmpc/`). Open-loop tests of the networks
+v1 and v2: `python test_nn15v2_open_loop.py` and `python make_figures_open_loop_nn15v2.py` (see [`python/README.md`](python/README.md)).
 
-**Open loop and training in Python:** see [`python/README.md`](python/README.md)
-(tests of both networks on 8 held-out runs, figures, training scripts).
+**What `nn15v2` changes compared with `nn15v1` (29 Nov 2026):**
+1. *Coolant loops.* In `ElectricVehicleThermalManagementWithHeatPump.slx` (Controls) the serial/parallel valve
+   switch has its NMPC input unconnected (also in the paper's original model), so with the NMPC the plant runs the
+   motor and battery loops in **parallel**, while the supervisor and the COM assumed serial. `COM_PLANT_PARALLEL`
+   gives the COM the real loop state, and the COM's parallel mode now closes the battery loop on itself
+   (`heaterMdl` in `Source Files/dynamics_mexfreeNew.m` and `python/com_torch.py`). The plant is unchanged.
+2. *Network.* Retrained on rule-based + closed-loop NMPC runs with that loop state, cabin air ×4 and cabin
+   interior ×2 in the loss, NMPC runs counted 3×.
+3. *Heater weight.* `HEATER_PWR_WEIGHT = 10` multiplies the heater in the model's power estimate (`pwrEstimation`),
+   the energy term the NMPC minimises; the NMPC code and cost weights are unchanged, the reported energy is not
+   scaled. In the parallel plant the heater only warms the battery loop.
 
 **Solver:** `init_nmpc.m` uses MA97 when a CoinHSL licence copy is found next to the repo
-(`../CoinHSL/` and `../casadi-3.7.1-hsl/`, personal licence, never commit it), otherwise MUMPS. Results are the
-same; MUMPS is slower.
+(`../CoinHSL/` and `../casadi-3.7.1-hsl/`, personal licence, never commit it), otherwise MUMPS. The reference
+numbers above were made with MA97; with MUMPS the result can differ slightly, and runs are slower.
 
-**Results so far (WLTCHW, −10 °C, 1 h):** rule-based 3019 Wh (paper: 3020). NMPC with the table −26.2 %
-(paper: −27.8 %), with nn11 −3.0 %, with nn15 −11.5 % (`python/figures/nmpc/`). Both networks predict better than the table on
-held-out data (open loop), but they were trained on rule-based data only; under NMPC inputs their errors
-grow (heater stays on, battery too warm). Retraining with closed-loop NMPC data is the next step.
+Each run gets a folder `Results/run_<time>_<cycle>_<controller>` (e.g. `..._WLTCHW_nmpc-nn15v2`). Runs made before
+the renaming on 29 Nov 2026 are named `nmpc-nn15` (= nn15v1) and `nmpc-nn15pwh` (= nn15v2); other names in `Results/`
+(`nn15c`, `nn15p`, `nn15pc`, `nn15cp`, `nn15pw`, `nn15ph`) are intermediate experiments whose networks are not kept.
+The raw Simscape logs (`simlog_*.mat`, ~390 MB each) are not in git.
 
 ---
 
@@ -140,7 +158,8 @@ delete('nmpc_warm_cache_v4.mat')
 | File | Description |
 |------|-------------|
 | `RunThermalComparison.m` | Entry point: multi-scenario NMPC vs rule-based comparison |
-| `RunAllComModels.m` | Rule-based + NMPC with all three prediction models (table, nn11, nn15) |
+| `RunAllComModels.m` | Rule-based + NMPC with all prediction models (table, nn11, nn15v1, nn15v2) |
+| `reproduce_nn15v2.m` | Reproduces the main result (NMPC 'nn15v2', WLTCHW −10 °C) and compares with the reference |
 | `init_nmpc.m` | NMPC settings: horizon, solver (MA97/MUMPS), prediction model `COM_MODEL` |
 | `MPCController_stepNew.m` | Simulink wrapper: unpacks bus, unit conversions, calls core |
 | `MPCController_step_coreLQRNew.m` | NMPC core: NLP construction, IPOPT solve, warm-starting |
@@ -149,7 +168,7 @@ delete('nmpc_warm_cache_v4.mat')
 | `estimateParameters.m` | CoolProp fluid property estimation at each step |
 | `thermalLogicAndEstimation.m` | Supervisory layer: mode selection, EXV commands |
 | `prepParaVec.m` | Parameter scheduling via interpolation (the `'table'` model) |
-| `gamma_network.m` | Tuning parameters from the γ network (`'nn11'`, `'nn15'`); `gamma_network()` = self-test |
+| `gamma_network.m` | Tuning parameters from the γ network (`'nn11'`, `'nn15v1'`, `'nn15v2'`); `gamma_network()` = self-test |
 | `export_com_testcases.m` | Test cases for the Python COM port (`python/test_data/`) |
 | `export_heat_balance.m` | Exports the HFM heat flows of a run (used for the COM fault analysis) |
 | `export_training_data.m` | 1-Hz training data of a run (`training_data_*.mat`) |

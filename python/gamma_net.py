@@ -42,6 +42,7 @@ REPO = HERE.parent
 DATA_CACHE = HERE / "data_cache"                # one file per rule-based run, e.g. UDDS_minus7C.pt
 MODELS = HERE / "models"                        # trained networks (.pt for Python, .mat for MATLAB)
 RESULTS_PY = HERE / "results"                   # outputs of the test scripts
+
 PROP_TABLE = DATA_CACHE / "fluid_property_table.pt"
 
 # Training: WLTCHW, NEDC, US06 at 0/-5/-10/-15/-20/-30 °C. Test: never used in training.
@@ -49,6 +50,39 @@ PROP_TABLE = DATA_CACHE / "fluid_property_table.pt"
 TRAIN_T = (0, 5, 10, 15, 20, 30)
 TRAIN_KEYS = list(TRAIN_T) + [f"{c}_{T}" for c in ("NEDC", "US06") for T in TRAIN_T]
 TEST_KEYS = ["UDDS_0", "UDDS_7", "UDDS_12", "UDDS_20", "UDDS_25", 7, "NEDC_12", "US06_7"]
+
+# Closed-loop runs: the NMPC controlling the HFM on WLTCHW (Results/run_*_WLTCHW_nmpc-<model>/), i.e. data from the
+# operating points the NMPC actually uses (low pump speeds, continuous heater, high blower flow).
+# Key "C<MODEL>_<|Tamb|>", e.g. "CNN15_15" = NMPC with nn15 at -15 °C; cache file data_cache/CNN15_minus15C.pt.
+# -10 °C is the final test temperature and never used for training.
+CL_MODELS = ("table", "nn11", "nn15", "nn15c", "nn15p", "nn15pc", "nn15cp")
+cl_key = lambda model, T: f"C{model.upper()}_{abs(int(T))}"
+CL_TRAIN_KEYS = [cl_key(m, T) for m in CL_MODELS for T in (0, 5, 7, 12, 15, 20, 25, 30)]
+CL_TEST_KEYS = [cl_key(m, 10) for m in CL_MODELS]
+
+
+def _have_cache(key):                           # (cache_name() is defined further down)
+    cyc, T = key.rsplit("_", 1)
+    return (DATA_CACHE / f"{cyc}_{'0C' if int(T) == 0 else f'minus{int(T)}C'}.pt").exists()
+
+
+CL_TRAIN_KEYS = [k for k in CL_TRAIN_KEYS if _have_cache(k)]     # only the runs that exist (build_closedloop_cache)
+CL_TEST_KEYS = [k for k in CL_TEST_KEYS if _have_cache(k)]
+# GAMMA_DATA = "rule" (default): train on the rule-based runs only (the models in models/).
+#              "rule+closedloop": also on CL_TRAIN_KEYS -> models in models/closedloop/, results in results/closedloop/
+DATA_MODE = os.environ.get("GAMMA_DATA", "rule").strip().lower()
+if DATA_MODE not in ("rule", "rule+closedloop"):
+    raise ValueError(f"GAMMA_DATA must be 'rule' or 'rule+closedloop', not {DATA_MODE!r}")
+if DATA_MODE == "rule+closedloop":
+    # GAMMA_CL_REPEAT = n: each closed-loop run counts n times (more weight on the NMPC operating region)
+    TRAIN_KEYS = TRAIN_KEYS + CL_TRAIN_KEYS * max(1, int(os.environ.get("GAMMA_CL_REPEAT", "1")))
+    _SUB = os.environ.get("GAMMA_MODEL_SUBDIR", "closedloop").strip() or "closedloop"   # e.g. "parallel"
+    MODELS, RESULTS_PY = HERE / "models" / _SUB, HERE / "results" / _SUB
+    (MODELS / "history").mkdir(parents=True, exist_ok=True)
+    RESULTS_PY.mkdir(parents=True, exist_ok=True)
+# TEST_SET = "closedloop": the test scripts use the -10 °C NMPC runs instead of the 8 rule-based test runs.
+if os.environ.get("TEST_SET", "").strip().lower() == "closedloop":
+    TEST_KEYS = list(CL_TEST_KEYS)
 train_keys = TRAIN_KEYS                         # old name, still used by some scripts
 
 
@@ -82,6 +116,40 @@ def load_profiles(keys):
         PB[k] = torch.load(f, weights_only=False)
         PB[k]["cycle"] = k.rsplit("_", 1)[0] if isinstance(k, str) else "WLTCHW"
     return PB
+
+
+def build_closedloop_cache(results_dir=None, verbose=True):
+    """Preprocess the NMPC runs on WLTCHW (Results/run_*_WLTCHW_nmpc-<model>/training_data_nmpc_T<T>_WLTCHW.mat) into
+    data_cache/C<MODEL>_minus<T>C.pt. Newest run per key; a cache file is rebuilt when its .mat file is newer.
+    Returns the keys found."""
+    import glob, re, time
+    results_dir = Path(results_dir) if results_dir else HERE.parent / "Results"
+    found = {}
+    for path in glob.glob(str(results_dir / "run_*_WLTCHW_nmpc-*" / "training_data_nmpc_T*_WLTCHW.mat")):
+        m_run = re.search(r"_nmpc-(table|nn11|nn15|nn15c|nn15p|nn15pc|nn15cp)$", os.path.basename(os.path.dirname(path)))
+        m = re.fullmatch(r"training_data_nmpc_T(\d+)_WLTCHW\.mat", os.path.basename(path))
+        if not (m_run and m):
+            continue
+        key = cl_key(m_run.group(1), int(m.group(1)))
+        if key not in found or os.path.getmtime(path) > os.path.getmtime(found[key]):
+            found[key] = path
+    for key, path in sorted(found.items()):
+        cache = cache_file(key)
+        if cache.exists() and cache.stat().st_mtime >= os.path.getmtime(path) and \
+                torch.load(cache, weights_only=False).get("plant_parallel", False):
+            continue
+        t0 = time.time()
+        prof = load_new_profile(path)
+        # With the NMPC in the loop the HFM coolant loops run PARALLEL: in the .slx the serial/parallel switch passes
+        # its (unconnected = 0) NMPC input. supervisor_commands() reproduces the rule-based logic (serial in heating),
+        # so overwrite the valve command with what the plant really did.
+        prof["ctrl"]["cmdParallelSerial"] = torch.zeros_like(prof["ctrl"]["cmdParallelSerial"])
+        prof["plant_parallel"] = True
+        torch.save(prof, cache)
+        if verbose:
+            print(f"  closed-loop run {key}: {os.path.relpath(path, results_dir)} -> {cache.name} ({time.time() - t0:.0f} s)",
+                  flush=True)
+    return sorted(found)
 
 
 # ════════════════════════════════════════════════════════════════════ data
@@ -340,10 +408,17 @@ def horizon_rmse(pred, true):
     return err.pow(2).mean((0, 1)).sqrt()
 
 
+# GAMMA_STATE_W = "8:4,7:2": extra loss weight per state index (0 motT .. 4 batT, 7 cabIntT, 8 cabAirT); default 1.
+STATE_W = torch.ones(9, dtype=torch.float64)
+for _tok in os.environ.get("GAMMA_STATE_W", "").replace(" ", "").split(","):
+    if _tok:
+        _i, _w = _tok.split(":"); STATE_W[int(_i)] = float(_w)
+
+
 def scaled_loss(pred, true, scale=None):
-    """Mean squared error per state, divided by `scale` (default: 1 K, 0.001 SOC, 1 bar)."""
+    """Mean squared error per state, divided by `scale` (default: 1 K, 0.001 SOC, 1 bar), times STATE_W."""
     scale = STATE_SCALE if scale is None else scale
-    return ((pred - true) / scale).pow(2).mean()
+    return (((pred - true) / scale).pow(2) * STATE_W).mean()
 
 
 @torch.no_grad()

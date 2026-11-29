@@ -1,0 +1,24 @@
+% 1-h free-run MAE, 7 NMPC runs at $-10,^{circ}$C. Needs \usepackage{booktabs}.
+\begin{table*}[t]
+\centering
+\caption{One-hour free run of the COM from the reference state at $t=0$ (no resets), driven by the inputs of the reference simulation: mean absolute error against the reference model. Components = mean over $T_{\mathrm{mot}}, T_{\mathrm{inv}}, T_{\mathrm{dcdc}}, T_{\mathrm{b}}$. Tab.\ = interpolation table, original COM (paper); NN = $\gamma$ network v1 (15 parameters); NN$^{\ast}$ = $\gamma$ network v2 (15 parameters, parallel-loop COM, cabin-weighted). Best per group in bold.}
+\label{tab:freerun}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{l ccc ccc ccc ccc ccc}
+\toprule
+ & \multicolumn{3}{c}{Components ($^{\circ}$C)} & \multicolumn{3}{c}{$T_{\mathrm{cair}}$ ($^{\circ}$C)} & \multicolumn{3}{c}{$T_{\mathrm{cint}}$ ($^{\circ}$C)} & \multicolumn{3}{c}{$p_{\mathrm{in}}$ (bar)} & \multicolumn{3}{c}{$p_{\mathrm{out}}$ (bar)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}\cmidrule(lr){14-16}
+Test run & Tab. & NN & NN$^{\ast}$ & Tab. & NN & NN$^{\ast}$ & Tab. & NN & NN$^{\ast}$ & Tab. & NN & NN$^{\ast}$ & Tab. & NN & NN$^{\ast}$ \\
+\midrule
+NMPC run (table), $-10\,^{\circ}$C & 7.01 & 4.79 & \textbf{2.50} & 5.13 & 8.65 & \textbf{0.87} & 4.96 & 2.94 & \textbf{0.69} & 0.67 & 0.43 & \textbf{0.17} & 9.04 & 10.75 & \textbf{2.27} \\
+NMPC run (NN 11), $-10\,^{\circ}$C & 8.50 & 3.55 & \textbf{1.03} & 4.02 & 6.57 & \textbf{1.30} & 4.28 & 2.30 & \textbf{0.85} & 0.64 & 0.31 & \textbf{0.09} & 6.80 & 7.01 & \textbf{2.61} \\
+NMPC run (NN 15), $-10\,^{\circ}$C & 9.24 & 4.08 & \textbf{1.18} & 5.19 & 9.41 & \textbf{1.16} & 4.30 & 3.12 & \textbf{0.83} & 0.61 & 0.39 & \textbf{0.07} & 10.68 & 8.60 & \textbf{1.40} \\
+NMPC run (nn15c), $-10\,^{\circ}$C & 8.72 & 3.38 & \textbf{1.68} & 5.68 & 7.15 & \textbf{2.18} & 5.17 & 2.13 & \textbf{0.77} & 0.43 & 0.36 & \textbf{0.13} & 10.99 & 9.97 & \textbf{3.65} \\
+NMPC run (nn15p), $-10\,^{\circ}$C & 9.15 & 3.72 & \textbf{1.48} & 5.43 & 9.66 & \textbf{1.22} & 4.36 & 3.38 & \textbf{0.80} & 0.62 & 0.40 & \textbf{0.08} & 10.82 & 8.91 & \textbf{1.50} \\
+NMPC run (nn15pc), $-10\,^{\circ}$C & 8.81 & 3.84 & \textbf{1.79} & 5.40 & 9.04 & \textbf{1.37} & 4.08 & 3.22 & \textbf{0.79} & 0.62 & 0.39 & \textbf{0.08} & 11.07 & 7.66 & \textbf{1.65} \\
+NMPC run (nn15cp), $-10\,^{\circ}$C & 9.34 & 3.80 & \textbf{1.80} & 5.47 & 6.92 & \textbf{0.80} & 5.18 & 2.53 & \textbf{1.01} & 0.42 & 0.36 & \textbf{0.11} & 8.46 & 10.34 & \textbf{2.41} \\
+\midrule
+All & 8.68 & 3.88 & \textbf{1.64} & 5.19 & 8.20 & \textbf{1.27} & 4.62 & 2.80 & \textbf{0.82} & 0.57 & 0.38 & \textbf{0.10} & 9.69 & 9.03 & \textbf{2.21} \\
+\bottomrule
+\end{tabular}
+\end{table*}
