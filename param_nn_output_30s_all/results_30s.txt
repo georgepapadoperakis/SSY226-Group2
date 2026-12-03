@@ -1,0 +1,55 @@
+30-s prediction error (RMSE over all windows and steps; K, bar), 30-s windows every 15 s.
+This is the error the NMPC sees: start at the measured state, Simscape's inputs for 30 s.
+
+== train  (25507 windows)
+                                       motT     invT    dcdcT     batT     p_in    p_out  cabIntT  cabAirT   OOD
+lookup table                          0.419    0.613    0.755    0.118    0.039    4.055    0.425    0.534     0%
+nn_george (one-step)                  0.419    0.613    0.755    0.118    0.039    4.056    0.107    0.370    34%
+nn_george04inputs (one-step)          0.419    0.613    0.755    0.118    0.039    4.060    0.109    0.352    34%
+nn_george_30s (30-s)                  0.419    0.613    0.755    0.118    0.039    4.060    0.017    0.195     0%
+nn_george_6in_pressure (one-step)     0.419    0.613    0.758    0.118    0.039    1.422    0.107    0.349    34%
+nn_george_range001 (one-step)         0.404    0.551    0.758    0.237    0.039    2.140    0.108    0.403    34%
+NEW: 30-s, all 11 from NN             0.182    0.246    0.723    0.029    0.039    0.535    0.016    0.178     0%
+
+== TEST unseen cycle CONST60  (3795 windows)
+                                       motT     invT    dcdcT     batT     p_in    p_out  cabIntT  cabAirT   OOD
+lookup table                          0.463    0.689    0.713    0.081    0.029    3.870    0.426    0.517     0%
+nn_george (one-step)                  0.463    0.689    0.713    0.081    0.029    3.868    0.103    0.355    34%
+nn_george04inputs (one-step)          0.463    0.689    0.713    0.081    0.029    3.874    0.102    0.332    34%
+nn_george_30s (30-s)                  0.463    0.689    0.713    0.081    0.029    3.874    0.014    0.166     0%
+nn_george_6in_pressure (one-step)     0.463    0.689    0.716    0.080    0.029    1.384    0.102    0.333    34%
+nn_george_range001 (one-step)         0.411    0.601    0.697    0.059    0.029    1.533    0.101    0.336    34%
+NEW: 30-s, all 11 from NN             0.179    0.256    0.638    0.022    0.029    0.399    0.012    0.164     0%
+
+== TEST unseen cycle NEDC  (3793 windows)
+                                       motT     invT    dcdcT     batT     p_in    p_out  cabIntT  cabAirT   OOD
+lookup table                          0.436    0.636    0.754    0.093    0.040    3.552    0.416    0.485     0%
+nn_george (one-step)                  0.436    0.636    0.754    0.093    0.040    3.549    0.102    0.351    34%
+nn_george04inputs (one-step)          0.436    0.636    0.754    0.093    0.040    3.554    0.101    0.315    34%
+nn_george_30s (30-s)                  0.436    0.636    0.754    0.093    0.040    3.554    0.014    0.154     0%
+nn_george_6in_pressure (one-step)     0.436    0.636    0.756    0.093    0.040    1.320    0.101    0.322    34%
+nn_george_range001 (one-step)         0.385    0.558    0.751    0.075    0.040    1.382    0.101    0.323    34%
+NEW: 30-s, all 11 from NN             0.169    0.245    0.700    0.023    0.040    0.365    0.011    0.148     0%
+
+== TEST unseen temp -7  (1652 windows)
+                                       motT     invT    dcdcT     batT     p_in    p_out  cabIntT  cabAirT   OOD
+lookup table                          0.263    0.336    0.435    0.071    0.017    2.502    0.581    0.477     0%
+nn_george (one-step)                  0.263    0.336    0.435    0.071    0.017    2.479    0.015    0.216    34%
+nn_george04inputs (one-step)          0.263    0.336    0.435    0.071    0.017    2.480    0.004    0.045    34%
+nn_george_30s (30-s)                  0.263    0.336    0.435    0.071    0.017    2.482    0.009    0.038     0%
+nn_george_6in_pressure (one-step)     0.262    0.335    0.431    0.072    0.017    0.751    0.009    0.068    34%
+nn_george_range001 (one-step)         0.200    0.205    0.435    0.037    0.017    0.535    0.004    0.072    34%
+NEW: 30-s, all 11 from NN             0.135    0.176    0.420    0.026    0.017    0.120    0.014    0.045     0%
+
+== TEST unseen temp -7 (signal runs)  (714 windows)
+                                       motT     invT    dcdcT     batT     p_in    p_out  cabIntT  cabAirT   OOD
+lookup table                          0.277    0.477    0.993    0.159    0.093    7.752    0.627    0.676     0%
+nn_george (one-step)                  0.277    0.477    0.993    0.159    0.093    7.741    0.035    0.506    34%
+nn_george04inputs (one-step)          0.277    0.477    0.993    0.159    0.093    7.749    0.118    0.617    34%
+nn_george_30s (30-s)                  0.277    0.477    0.993    0.159    0.093    7.745    0.043    0.558     0%
+nn_george_6in_pressure (one-step)     0.277    0.477    0.990    0.159    0.093    2.239    0.035    0.543    34%
+nn_george_range001 (one-step)         0.452    0.407    0.969    0.608    0.094    5.959    0.117    1.067    34%
+NEW: 30-s, all 11 from NN             0.155    0.217    0.973    0.067    0.092    1.695    0.040    0.446     0%
+
+p2 at -7 degC with cabin 19..23 degC: new network 3.36, lookup table 8.42
+p2 at -10 degC with cabin 19..23 degC: new network 2.69, lookup table 10.00

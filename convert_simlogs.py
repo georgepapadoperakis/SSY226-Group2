@@ -18,6 +18,12 @@ Output in Data/converted/:
     scan_summary.csv              one line per run: checks, setpoint, energy, regime flag
     scan_overview.png             cabin air and battery temperature of all runs, per profile
 Runtime: about 3-5 s per run.
+
+NEW (29 Nov 2026): also converts the SIGNAL runs (forced NMPC-like inputs, no controller):
+folders with a SIGNAL_RUN.txt (written by run_signal_runs.m) and a simlog_nmpc_*.mat.
+They are saved as tuning_data_<temp>_SIG<seed>_<profile>.mat with profile "SIG<seed>_<profile>",
+so a single signal run can be held out as a test set via TEST_PROFILES in train_param_nn.py.
+Signal runs shorter than 3590 s (the 15 s test runs) are skipped.
 """
 import argparse
 import glob
@@ -92,7 +98,8 @@ def read_simlog(fn, wanted):
 
 
 def profile_from_name(base):
-    m = re.match(r"^simlog_rule_Tp?\d+(?:_(.+))?$", base)
+    # ORIG m = re.match(r"^simlog_rule_Tp?\d+(?:_(.+))?$", base)
+    m = re.match(r"^simlog_(?:rule|nmpc)_Tp?\d+(?:_(.+))?$", base)   # NEW: also nmpc (signal runs)
     return (m.group(1) if m and m.group(1) else "DriveCycle") if m else None
 
 
@@ -102,6 +109,15 @@ def temp_tag(T):
 
 
 # ----------------------------------------------------------------------------- one run
+def signal_seed(fn):
+    """NEW: seed of a signal run (from SIGNAL_RUN.txt next to the simlog), or None for a normal run."""
+    txt = os.path.join(os.path.dirname(fn), "SIGNAL_RUN.txt")
+    if not os.path.isfile(txt):
+        return None
+    m = re.search(r"seed\s+(\d+)", open(txt, encoding="utf-8", errors="ignore").read())
+    return int(m.group(1)) if m else 0
+
+
 def convert(fn):
     base = os.path.splitext(os.path.basename(fn))[0]
     prof = profile_from_name(base)
@@ -169,6 +185,9 @@ def main():
     a = ap.parse_args()
 
     files = sorted(glob.glob(os.path.join(a.results, "run_*", "simlog_rule_*.mat")), key=os.path.getmtime)
+    # NEW: add the signal runs (simlog_nmpc_* in folders that have a SIGNAL_RUN.txt)
+    sig = [f for f in glob.glob(os.path.join(a.results, "run_*", "simlog_nmpc_*.mat")) if signal_seed(f) is not None]
+    files = sorted(files + sig, key=os.path.getmtime)
     if not files:
         sys.exit(f"No {a.results}/run_*/simlog_rule_*.mat found (run from the project folder).")
     if a.limit:
@@ -182,6 +201,15 @@ def main():
         try:
             base, prof, Tamb, r = convert(fn)
             c = checks(prof, Tamb, r)
+            # ORIG key = (temp_tag(Tamb), prof)
+            # ORIG out = os.path.join(a.out, f"tuning_data_{key[0]}_{prof}.mat")
+            # NEW: signal runs get their own name and profile tag; short test runs are skipped
+            seed = signal_seed(fn)
+            if seed is not None:
+                if r["t_resampled"][-1] < 3590:
+                    print(f"signal run shorter than 3590 s, skipped")
+                    continue
+                prof = f"SIG{seed}_{prof}"
             key = (temp_tag(Tamb), prof)
             out = os.path.join(a.out, f"tuning_data_{key[0]}_{prof}.mat")
             dup = kept.get(key)

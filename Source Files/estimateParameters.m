@@ -4,6 +4,9 @@ function [estimatedParams] = estimateParameters(state, input, heatMeasured)
     % === Extract Inputs and Define Constants (with standardized names) ===
     compPinPa  = state(6);
     compPoutPa = state(7);
+    % NEW: R134a has no saturated liquid/vapour above its critical pressure (40.59 bar), so CoolProp's
+    % PropsSI(...,'Q',..) fails there and stops the run. Stay just below it (only matters above 40 bar).
+    compPoutPa = min(compPoutPa, 40.0e5);
     cabAirTinC = state(9);
     
  

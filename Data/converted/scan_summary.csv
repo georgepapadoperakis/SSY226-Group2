@@ -149,3 +149,18 @@ source,output,T_amb_C,profile,regime,flags,sim_end_s,vmax_kmh,vmax_expected,prof
 "run_2026_11_23_02_26_20\\simlog_rule_T25_US06.mat","Data\\converted\\tuning_data_m25_US06.mat",-25.0,"US06","train","setpoint not reached",3600.0,129.2,129.2,True,77.33,nan,19.77,15.09,32.37,1.171,0.294,3494.0,3.117,0
 "run_2026_11_23_02_38_17\\simlog_rule_T30_US06.mat","Data\\converted\\tuning_data_m30_US06.mat",-30.0,"US06","train","setpoint not reached",3600.0,129.2,129.2,True,77.33,nan,8.01,0.67,32.01,1.314,0.33,2217.0,1.798,0
 "run_2026_11_23_02_50_39\\simlog_rule_T35_US06.mat","Data\\converted\\tuning_data_m35_US06.mat",-35.0,"US06","extreme cold","setpoint not reached",3600.0,129.2,129.2,True,77.33,nan,-10.5,-16.9,36.66,1.416,0.355,1168.0,1.054,0
+"run_2026_11_29_12_14_45\\simlog_rule_T7.mat","","","","","ERROR: zero-size array to reduction operation minimum which has no identity","","","","","","","","","","","","","",""
+"run_2026_11_29_12_27_26\\simlog_nmpc_T7.mat","","","","","ERROR: zero-size array to reduction operation minimum which has no identity","","","","","","","","","","","","","",""
+"run_2026_11_29_12_34_20\\simlog_nmpc_T7.mat","","","","","ERROR: zero-size array to reduction operation minimum which has no identity","","","","","","","","","","","","","",""
+"run_2026_11_29_12_34_48\\simlog_nmpc_T10.mat","","","","","ERROR: zero-size array to reduction operation minimum which has no identity","","","","","","","","","","","","","",""
+"run_2026_11_29_12_40_47\\simlog_nmpc_T7.mat","",-7.0,"DriveCycle","train","ok; replaced by a newer run",3600.0,130.0,130.0,True,82.35,164.0,27.96,21.45,50.8,2.674,1.0,2350.0,4.18,0
+"run_2026_11_29_13_00_21\\simlog_nmpc_T10.mat","",-10.0,"DriveCycle","train","ok; replaced by a newer run",3600.0,130.0,130.0,True,82.35,230.0,24.97,19.96,49.04,2.674,1.0,2834.0,4.089,0
+"run_2026_11_29_13_41_25\\simlog_nmpc_T7.mat","Data\\converted\\tuning_data_m7_SIG1_DriveCycle.mat",-7.0,"DriveCycle","train","ok",3600.0,130.0,130.0,True,82.35,492.0,15.65,15.65,54.9,2.599,1.0,1716.0,3.893,0
+"run_2026_11_29_13_59_45\\simlog_nmpc_T10.mat","Data\\converted\\tuning_data_m10_SIG1_DriveCycle.mat",-10.0,"DriveCycle","train","ok",3600.0,130.0,130.0,True,82.35,1564.0,12.74,12.74,52.97,2.599,1.0,1757.0,3.83,0
+"run_2026_11_29_14_54_35\\simlog_nmpc_T5.mat","Data\\converted\\tuning_data_m5_SIG1_DriveCycle.mat",-5.0,"DriveCycle","train","ok",3600.0,130.0,130.0,True,82.35,379.0,30.05,23.65,60.48,2.599,1.0,1663.0,5.329,0
+"run_2026_11_29_15_19_56\\simlog_nmpc_T15.mat","Data\\converted\\tuning_data_m15_SIG1_DriveCycle.mat",-15.0,"DriveCycle","train","setpoint not reached",3600.0,130.0,130.0,True,82.35,nan,6.41,6.41,49.63,2.599,1.0,1766.0,3.424,0
+"run_2026_11_29_16_15_32\\simlog_nmpc_T5.mat","Data\\converted\\tuning_data_m5_SIG2_DriveCycle.mat",-5.0,"DriveCycle","train","ok",3600.0,130.0,130.0,True,82.35,462.0,14.95,14.95,50.08,2.057,1.0,1352.0,3.568,0
+"run_2026_11_29_17_04_24\\simlog_nmpc_T7.mat","Data\\converted\\tuning_data_m7_SIG2_DriveCycle.mat",-7.0,"DriveCycle","train","ok",3600.0,130.0,130.0,True,82.35,590.0,14.2,13.33,49.41,2.057,1.0,1352.0,3.475,0
+"run_2026_11_29_17_52_11\\simlog_nmpc_T10.mat","Data\\converted\\tuning_data_m10_SIG2_DriveCycle.mat",-10.0,"DriveCycle","train","ok",3600.0,130.0,130.0,True,82.35,2687.0,23.82,10.5,49.52,2.057,1.0,1352.0,3.771,0
+"run_2026_11_29_18_15_45\\simlog_nmpc_T15.mat","Data\\converted\\tuning_data_m15_SIG2_DriveCycle.mat",-15.0,"DriveCycle","train","setpoint not reached",3600.0,130.0,130.0,True,82.35,nan,17.7,3.88,45.35,2.058,1.0,1352.0,2.967,0
+"run_2026_11_29_18_32_25\\simlog_nmpc_T7.mat","Data\\converted\\tuning_data_m7_SIG3_DriveCycle.mat",-7.0,"DriveCycle","train","ok",3600.0,130.0,130.0,True,82.35,322.0,18.57,16.14,47.85,1.934,1.0,1570.0,3.872,0

@@ -35,10 +35,15 @@ OUT_DIR = os.path.join("Data", "labels")
 WIN = 120            # window length [s], same as get_tuneS (batI_avg) and the existing labels
 MIN_SAMPLES = 60     # skip windows with fewer valid seconds
 P_LO, P_HI = 0.1, 10.0
-#P_LO, P_HI = 0.01, 100.0
 NGRID = 81           # search grid points per parameter (log-spaced 0.1..10)
-#NGRID = 161
 PRIOR = 0.01         # pull towards p = 1  (0 = none). Cost = misfit/signal + PRIOR * sum(log(p)^2)
+# NEW (29 Nov 2026): how to fit the pressure parameters p6 (p_out) and p9 (p_in)
+#   "rate"  : original - match the measured rate of change dp/dt (does not work for the pressures:
+#             they change within seconds, the fit explains almost nothing, p10 runs to the 0.1 limit)
+#   "level" : choose p6 / p9 so that the model's pressure is AT REST at the measured pressure
+#             (p_out: C + p6*D = 0,  p_in: G + p9*E = 0). This fixes the pressure LEVEL the model
+#             settles at; p10 / p11 (only the speed) are then fitted on the rate as before.
+PRESSURE_FIT = "level"
 
 STATE_NAMES = ["motT", "invT", "dcdcT", "SOC", "batT", "p_in", "p_out", "cabIntT", "cabAirT"]
 GRID = np.logspace(np.log10(P_LO), np.log10(P_HI), NGRID)
@@ -111,6 +116,18 @@ def fit_bat(y, Gtab, p7vals):
     return best[1], best[2], best[3]
 
 
+def level_fit(C, D):
+    """NEW: p so that C + p*D is as close to 0 as possible (model at rest at the measured state)."""
+    den = float(D @ D)
+    if den < 1e-30:
+        return 1.0
+    return float(np.clip(-float(C @ D) / den, P_LO, P_HI))
+
+
+def rms(v):
+    return float(np.sqrt(np.mean(v ** 2)))
+
+
 def rel_misfit(y, m):
     return float(((y - m) ** 2).sum() / ((y ** 2).sum() + 1e-30))
 
@@ -162,12 +179,28 @@ def fit_run(R):
         rec(8, p[1] * (A + p[7] * B))
         # p_out: p10 * (C + p6*D)
         C = XD[6, idx, col["p6=0"]]; D = P0[6] - C
-        p[9], p[5], _ = fit_two_affine(y[6], C, D)
+        # ORIG p[9], p[5], _ = fit_two_affine(y[6], C, D)
+        # ORIG rec(6, p[9] * (C + p[5] * D))
+        p10_rate, p6_rate, _ = fit_two_affine(y[6], C, D)               # original (rate) fit
+        if PRESSURE_FIT == "level":                                      # NEW
+            p[5] = level_fit(C, D)
+            p[9], _ = fit_one(y[6], C + p[5] * D)
+        else:
+            p[9], p[5] = p10_rate, p6_rate
         rec(6, p[9] * (C + p[5] * D))
+        lvl_out = (rms(C + D), rms(C + p6_rate * D), rms(C + p[5] * D))  # NEW: how far from rest
         # p_in: p11 * (p9*E + G)
         G = XD[5, idx, col["p9=0"]]; E = P0[5] - G
-        p[10], p[8], _ = fit_two_affine(y[5], G, E)          # same form: p11*(G + p9*E)
+        # ORIG p[10], p[8], _ = fit_two_affine(y[5], G, E)          # same form: p11*(G + p9*E)
+        # ORIG rec(5, p[10] * (G + p[8] * E))
+        p11_rate, p9_rate, _ = fit_two_affine(y[5], G, E)                # original (rate) fit
+        if PRESSURE_FIT == "level":                                      # NEW
+            p[8] = level_fit(G, E)
+            p[10], _ = fit_one(y[5], G + p[8] * E)
+        else:
+            p[10], p[8] = p11_rate, p9_rate
         rec(5, p[10] * (G + p[8] * E))
+        lvl_in = (rms(G + E), rms(G + p9_rate * E), rms(G + p[8] * E))   # NEW
 
         xm = X[:, sl].mean(1)
         md = mode[sl][np.isfinite(mode[sl])]
@@ -182,6 +215,10 @@ def fit_run(R):
         for s in mis_nom:
             row[f"misfit_nom_{STATE_NAMES[s]}"] = mis_nom[s]
             row[f"misfit_fit_{STATE_NAMES[s]}"] = mis_fit[s]
+        # NEW: distance from rest of the model pressure at the measured state (lower = model settles
+        # closer to the measured pressure): nominal p=1, original rate fit, used fit
+        for nm, (a, b, c) in (("p_out", lvl_out), ("p_in", lvl_in)):
+            row[f"rest_nom_{nm}"], row[f"rest_rate_{nm}"], row[f"rest_fit_{nm}"] = a, b, c
         rows.append(row)
     return rows
 
@@ -229,6 +266,36 @@ def main():
     L.append("T_amb " + " ".join(f"{'p' + str(i + 1):>6s}" for i in range(11)))
     for t in sorted(set(T)):
         L.append(f"{t:5.0f} " + " ".join(f"{v:6.2f}" for v in np.median(P[T == t], 0)))
+    # NEW (29 Nov 2026): rule-based runs vs signal runs, and pressure parameters by high-side pressure
+    sig = np.array([str(r["profile"]).startswith("SIG") for r in rows])
+    pout = np.array([r["p_out"] / 1e5 for r in rows])
+    L.append("\nNEW: rule-based vs signal runs  (median misfit, nominal p=1 -> fitted p)")
+    for name, m in (("rule-based", ~sig), ("signal", sig)):
+        if m.any():
+            idx = np.where(m)[0]
+            parts = []
+            for s_ in (5, 6, 8):
+                n_ = STATE_NAMES[s_]
+                a = np.median([rows[i][f"misfit_nom_{n_}"] for i in idx])
+                b = np.median([rows[i][f"misfit_fit_{n_}"] for i in idx])
+                parts.append(f"{n_} {a:.3f}->{b:.3f}")
+            L.append(f"  {name:10s} {m.sum():5d} windows   " + "   ".join(parts))
+    L.append(f"\nNEW: pressure fit = '{PRESSURE_FIT}'.  How far is the model's pressure from rest at the")
+    L.append("     measured pressure? (median, relative to nominal p=1; lower = settles closer to the measured level)")
+    L.append(f"{'':12s} {'rate fit':>9s} {'used fit':>9s}")
+    for nm in ("p_out", "p_in"):
+        for name, m in (("rule-based", ~sig), ("signal", sig)):
+            if m.any():
+                idx = np.where(m)[0]
+                a = np.median([rows[i][f"rest_rate_{nm}"] / (rows[i][f"rest_nom_{nm}"] + 1e-30) for i in idx])
+                b = np.median([rows[i][f"rest_fit_{nm}"] / (rows[i][f"rest_nom_{nm}"] + 1e-30) for i in idx])
+                L.append(f"  {nm:5s} {name:10s} {a:9.3f} {b:9.3f}")
+    L.append("\nNEW: pressure parameters (median) by high-side pressure p_out")
+    L.append(f"{'p_out band':12s} {'windows':>8s} {'p6':>6s} {'p9':>6s} {'p10':>6s} {'p11':>6s}")
+    for lo, hi in ((0, 12), (12, 22), (22, 30), (30, 60)):
+        m = (pout >= lo) & (pout < hi)
+        if m.any():
+            L.append(f"{lo:3d}-{hi:<3d} bar  {m.sum():8d} " + " ".join(f"{np.median(P[m, i]):6.2f}" for i in (5, 8, 9, 10)))
     txt = "\n".join(L)
     print("\n" + txt)
     with open(os.path.join(OUT_DIR, "id_step3_report.txt"), "w") as fh:

@@ -1,0 +1,220 @@
+try, run_signal_runs(-7), catch ME, disp(ME.message), end                      % test A: signals
+
+===== SIGNAL RUN: T = -7 C, seed 1, DriveCycle =====
+CoolProp is installed and working (cp_air = 1005.68 J/kg/K)
+[Warning: matlab2tikz folder not found:
+ThermalEnergyManagementWithHybridControlFramework/PlotingFunctions/matlab2tikz] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 36)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',36,0)">line 36</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('run_signal_runs', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\run_signal_runs.m', 28)" style="font-weight:bold">run_signal_runs</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\run_signal_runs.m',28,0)">line 28</a>)] 
+[Check] matlab2tikz path:
+[Warning: matlab2tikz is still not available on MATLAB path.] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 45)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',45,0)">line 45</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('run_signal_runs', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\run_signal_runs.m', 28)" style="font-weight:bold">run_signal_runs</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\run_signal_runs.m',28,0)">line 28</a>)] 
+[Output] All files will be saved to:
+  C:\Users\georg\Desktop\Reposatory\SSY226-Group2\Results\run_2026_11_29_12_14_21
+
+════════════════════════════════════════════════════
+  Run 1/1: Controller = NMPC   Tamb = -7°C
+════════════════════════════════════════════════════
+[Scenario] Tamb = -7°C  |  speed = DriveCycle  |  ref_p_init = 0.22 MPa
+
+ans =
+
+   3.5900e+03
+
+[Controller] Switched to: NMPC
+[Controller] MPC block: ENABLED
+[Cache] Cleared MPC persistent state.
+[Sim] Starting simulation...
+CoolProp is installed and working (cp_air = 1005.68 J/kg/K)
+[init_nmpc] ✓ MPC parameters set: N=30, Ts=1.0s, nx=9, nu=6
+[init_nmpc]   Input vector length: MPC_INPUT_LEN = 192
+[init_nmpc] Loaded CasADi + data + speed profile.
+*** init_nmpc ran ***
+
+╔══════════════════════════════════════════════════╗
+║           init_nmpc — Initialization Summary    ║
+╠══════════════════════════════════════════════════╣
+║  Horizon  N  : 30 steps                          
+║  Sample time : 1.0 s                            
+║  States   nx : 9                                
+║  Inputs   nu : 6                                
+║  Input vec   : 192 elements                       
+╚══════════════════════════════════════════════════╝
+  Name               Size              Bytes  Class     Attributes
+
+  MPC_INPUT_LEN      1x1                   8  double              
+  N                  1x1                   8  double              
+  Stuned             1x1             2366405  struct              
+  Ts                 1x1                   8  double              
+  nu                 1x1                   8  double              
+  nx                 1x1                   8  double              
+
+[Warning: Matching "Goto" for "From" '<a href="matlab:open_and_hilite_hyperlink ('ElectricVehicleThermalManagementWithHeatPump/Measurements/From24','error')">ElectricVehicleThermalManagementWithHeatPump/Measurements/From24</a>' not found] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 169)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',169,0)">line 169</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('run_signal_runs', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\run_signal_runs.m', 28)" style="font-weight:bold">run_signal_runs</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\run_signal_runs.m',28,0)">line 28</a>)] 
+[Warning: Matching "From" for "Goto" '<a href="matlab:open_and_hilite_hyperlink ('ElectricVehicleThermalManagementWithHeatPump/Scenario/Goto3','error')">ElectricVehicleThermalManagementWithHeatPump/Scenario/Goto3</a>' not found] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 169)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',169,0)">line 169</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('run_signal_runs', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\run_signal_runs.m', 28)" style="font-weight:bold">run_signal_runs</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\run_signal_runs.m',28,0)">line 28</a>)] 
+[Warning: '<a href="matlab:slprivate('open_and_hilite_port_hyperlink', 'hilite', ['ElectricVehicleThermalManagementWithHeatPump/Blower/Scope6'], 'Inport', 1);">Input Port 1</a>' of block '<a href="matlab:open_and_hilite_hyperlink ('ElectricVehicleThermalManagementWithHeatPump/Blower/Scope6','error')">ElectricVehicleThermalManagementWithHeatPump/Blower/Scope6</a>' is not connected.] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 169)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',169,0)">line 169</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('run_signal_runs', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\run_signal_runs.m', 28)" style="font-weight:bold">run_signal_runs</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\run_signal_runs.m',28,0)">line 28</a>)] 
+[Warning: '<a href="matlab:slprivate('open_and_hilite_port_hyperlink', 'hilite', ['ElectricVehicleThermalManagementWithHeatPump/Radiator/Scope3'], 'Inport', 1);">Input Port 1</a>' of block '<a href="matlab:open_and_hilite_hyperlink ('ElectricVehicleThermalManagementWithHeatPump/Radiator/Scope3','error')">ElectricVehicleThermalManagementWithHeatPump/Radiator/Scope3</a>' is not connected.] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 169)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',169,0)">line 169</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('run_signal_runs', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\run_signal_runs.m', 28)" style="font-weight:bold">run_signal_runs</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\run_signal_runs.m',28,0)">line 28</a>)] 
+[Warning: '<a href="matlab:slprivate('open_and_hilite_port_hyperlink', 'hilite', ['ElectricVehicleThermalManagementWithHeatPump/Measurements/From24'], 'Outport', 1);">Output Port 1</a>' of block '<a href="matlab:open_and_hilite_hyperlink ('ElectricVehicleThermalManagementWithHeatPump/Measurements/From24','error')">ElectricVehicleThermalManagementWithHeatPump/Measurements/From24</a>' is not connected.] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 169)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',169,0)">line 169</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('run_signal_runs', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\run_signal_runs.m', 28)" style="font-weight:bold">run_signal_runs</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\run_signal_runs.m',28,0)">line 28</a>)] 
+[Warning: '<a href="matlab:slprivate('open_and_hilite_port_hyperlink', 'hilite', ['ElectricVehicleThermalManagementWithHeatPump/Measurements/Scope'], 'Inport', 1);">Input Port 1</a>' of block '<a href="matlab:open_and_hilite_hyperlink ('ElectricVehicleThermalManagementWithHeatPump/Measurements/Scope','error')">ElectricVehicleThermalManagementWithHeatPump/Measurements/Scope</a>' is not connected.] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 169)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',169,0)">line 169</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('run_signal_runs', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\run_signal_runs.m', 28)" style="font-weight:bold">run_signal_runs</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\run_signal_runs.m',28,0)">line 28</a>)] 
+[Warning: '<a href="matlab:slprivate('open_and_hilite_port_hyperlink', 'hilite', ['ElectricVehicleThermalManagementWithHeatPump/Controls/From39'], 'Outport', 1);">Output Port 1</a>' of block '<a href="matlab:open_and_hilite_hyperlink ('ElectricVehicleThermalManagementWithHeatPump/Controls/From39','error')">ElectricVehicleThermalManagementWithHeatPump/Controls/From39</a>' is not connected.] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 169)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',169,0)">line 169</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('run_signal_runs', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\run_signal_runs.m', 28)" style="font-weight:bold">run_signal_runs</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\run_signal_runs.m',28,0)">line 28</a>)] 
+[Warning: '<a href="matlab:slprivate('open_and_hilite_port_hyperlink', 'hilite', ['ElectricVehicleThermalManagementWithHeatPump/Controls/From50'], 'Outport', 1);">Output Port 1</a>' of block '<a href="matlab:open_and_hilite_hyperlink ('ElectricVehicleThermalManagementWithHeatPump/Controls/From50','error')">ElectricVehicleThermalManagementWithHeatPump/Controls/From50</a>' is not connected.] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 169)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',169,0)">line 169</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('run_signal_runs', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\run_signal_runs.m', 28)" style="font-weight:bold">run_signal_runs</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\run_signal_runs.m',28,0)">line 28</a>)] 
+[Warning: '<a href="matlab:slprivate('open_and_hilite_port_hyperlink', 'hilite', ['ElectricVehicleThermalManagementWithHeatPump/Controls/MPCControllerBlock'], 'Outport', 7);">Output Port 7</a>' of block '<a href="matlab:open_and_hilite_hyperlink ('ElectricVehicleThermalManagementWithHeatPump/Controls/MPCControllerBlock','error')">ElectricVehicleThermalManagementWithHeatPump/Controls/MPCControllerBlock</a>' is not connected.] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 169)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',169,0)">line 169</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('run_signal_runs', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\run_signal_runs.m', 28)" style="font-weight:bold">run_signal_runs</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\run_signal_runs.m',28,0)">line 28</a>)] 
+[Warning: '<a href="matlab:slprivate('open_and_hilite_port_hyperlink', 'hilite', ['ElectricVehicleThermalManagementWithHeatPump/Controls/MPCControllerBlock'], 'Outport', 8);">Output Port 8</a>' of block '<a href="matlab:open_and_hilite_hyperlink ('ElectricVehicleThermalManagementWithHeatPump/Controls/MPCControllerBlock','error')">ElectricVehicleThermalManagementWithHeatPump/Controls/MPCControllerBlock</a>' is not connected.] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 169)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',169,0)">line 169</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('run_signal_runs', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\run_signal_runs.m', 28)" style="font-weight:bold">run_signal_runs</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\run_signal_runs.m',28,0)">line 28</a>)] 
+[Warning: '<a href="matlab:slprivate('open_and_hilite_port_hyperlink', 'hilite', ['ElectricVehicleThermalManagementWithHeatPump/Controls/MPCcontrollerEnable'], 'Outport', 1);">Output Port 1</a>' of block '<a href="matlab:open_and_hilite_hyperlink ('ElectricVehicleThermalManagementWithHeatPump/Controls/MPCcontrollerEnable','error')">ElectricVehicleThermalManagementWithHeatPump/Controls/MPCcontrollerEnable</a>' is not connected.] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 169)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',169,0)">line 169</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('run_signal_runs', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\run_signal_runs.m', 28)" style="font-weight:bold">run_signal_runs</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\run_signal_runs.m',28,0)">line 28</a>)] 
+[Warning: '<a href="matlab:slprivate('open_and_hilite_port_hyperlink', 'hilite', ['ElectricVehicleThermalManagementWithHeatPump/Controls/Scope12'], 'Inport', 1);">Input Port 1</a>' of block '<a href="matlab:open_and_hilite_hyperlink ('ElectricVehicleThermalManagementWithHeatPump/Controls/Scope12','error')">ElectricVehicleThermalManagementWithHeatPump/Controls/Scope12</a>' is not connected.] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 169)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',169,0)">line 169</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('run_signal_runs', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\run_signal_runs.m', 28)" style="font-weight:bold">run_signal_runs</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\run_signal_runs.m',28,0)">line 28</a>)] 
+[Warning: '<a href="matlab:slprivate('open_and_hilite_port_hyperlink', 'hilite', ['ElectricVehicleThermalManagementWithHeatPump/Controls/Cabin Air Control/Comfort/Scope'], 'Inport', 1);">Input Port 1</a>' of block '<a href="matlab:open_and_hilite_hyperlink ('ElectricVehicleThermalManagementWithHeatPump/Controls/Cabin Air Control/Comfort/Scope','error')">ElectricVehicleThermalManagementWithHeatPump/Controls/Cabin Air Control/Comfort/Scope</a>' is not
+connected.] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 169)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',169,0)">line 169</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('run_signal_runs', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\run_signal_runs.m', 28)" style="font-weight:bold">run_signal_runs</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\run_signal_runs.m',28,0)">line 28</a>)] 
+[Warning: '<a href="matlab:slprivate('open_and_hilite_port_hyperlink', 'hilite', ['ElectricVehicleThermalManagementWithHeatPump/Controls/MPCControllerBlock/Demux'], 'Outport', 30);">Output Port 30</a>' of block '<a href="matlab:open_and_hilite_hyperlink ('ElectricVehicleThermalManagementWithHeatPump/Controls/MPCControllerBlock/Demux','error')">ElectricVehicleThermalManagementWithHeatPump/Controls/MPCControllerBlock/Demux</a>' is not
+connected.] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 169)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',169,0)">line 169</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('run_signal_runs', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\run_signal_runs.m', 28)" style="font-weight:bold">run_signal_runs</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\run_signal_runs.m',28,0)">line 28</a>)] 
+[MPCController_stepNew] Initialised (step_count reset to 0)
+[SIGNAL MODE] NMPC is OFF. Playing SIGNAL_U (3600 s).
+[supervisor] Mode changed: 0 → 2 at envT=266.1K compN=5080
+[signal run] FAILED at T = -7 C, seed 1: ['ElectricVehicleThermalManagementWithHeatPump/Solver Configuration']: At time 7.984133, one or more assertions are triggered. See causes for specific information.
+   Liquid level must be greater than height of inlet A2. The assertion comes from:
+Block path: <a href="matlab:open_and_hilite_hyperlink ('ElectricVehicleThermalManagementWithHeatPump/Motor Pump/Motor Coolant Tank','error')">ElectricVehicleThermalManagementWithHeatPump/Motor Pump/Motor Coolant Tank</a>
+Assert location: 
+    o <a href="matlab:opentoline(which('fluids.thermal_liquid.tanks_accumulators.tank_G_TL'), 548, 5)">In between line: 548, column: 5 and line: 548, column: 11 in file: fluids.thermal_liquid.tanks_accumulators.tank_G_TL</a>
+
+   Liquid level must be greater than height of inlet B. The assertion comes from:
+Block path: <a href="matlab:open_and_hilite_hyperlink ('ElectricVehicleThermalManagementWithHeatPump/Motor Pump/Motor Coolant Tank','error')">ElectricVehicleThermalManagementWithHeatPump/Motor Pump/Motor Coolant Tank</a>
+Assert location: 
+    o <a href="matlab:opentoline(which('fluids.thermal_liquid.tanks_accumulators.tank_G_TL'), 613, 9)">In between line: 613, column: 9 and line: 613, column: 15 in file: fluids.thermal_liquid.tanks_accumulators.tank_G_TL</a>
+
+
+===== SIGNAL RUNS SUMMARY =====
+T   -7  seed 1  FAILED: ['ElectricVehicleThermalManagementWithHeatPump/Solver Configuration']: At time 7.984133, one or more assertions are triggered. See causes for specific information.
+try, RunThermalComparison_EXTENDED('rule', -7), catch ME, disp(ME.message), end % test B: rule-based
+CoolProp is installed and working (cp_air = 1005.68 J/kg/K)
+[Warning: matlab2tikz folder not found:
+ThermalEnergyManagementWithHybridControlFramework/PlotingFunctions/matlab2tikz] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 36)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',36,0)">line 36</a>)] 
+[Check] matlab2tikz path:
+[Warning: matlab2tikz is still not available on MATLAB path.] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 45)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',45,0)">line 45</a>)] 
+[Output] All files will be saved to:
+  C:\Users\georg\Desktop\Reposatory\SSY226-Group2\Results\run_2026_11_29_12_14_45
+
+════════════════════════════════════════════════════
+  Run 1/1: Controller = RULE   Tamb = -7°C
+════════════════════════════════════════════════════
+[Scenario] Tamb = -7°C  |  speed = DriveCycle  |  ref_p_init = 0.22 MPa
+
+ans =
+
+   3.5900e+03
+
+[Controller] Switched to: Rule-Based
+[Controller] MPC block: DISABLED
+[Sim] Starting simulation...
+CoolProp is installed and working (cp_air = 1005.68 J/kg/K)
+[init_nmpc] ✓ MPC parameters set: N=30, Ts=1.0s, nx=9, nu=6
+[init_nmpc]   Input vector length: MPC_INPUT_LEN = 192
+[init_nmpc] Loaded CasADi + data + speed profile.
+*** init_nmpc ran ***
+
+╔══════════════════════════════════════════════════╗
+║           init_nmpc — Initialization Summary    ║
+╠══════════════════════════════════════════════════╣
+║  Horizon  N  : 30 steps                          
+║  Sample time : 1.0 s                            
+║  States   nx : 9                                
+║  Inputs   nu : 6                                
+║  Input vec   : 192 elements                       
+╚══════════════════════════════════════════════════╝
+  Name               Size              Bytes  Class     Attributes
+
+  MPC_INPUT_LEN      1x1                   8  double              
+  N                  1x1                   8  double              
+  Stuned             1x1             2366405  struct              
+  Ts                 1x1                   8  double              
+  nu                 1x1                   8  double              
+  nx                 1x1                   8  double              
+
+[Warning: Matching "Goto" for "From" '<a href="matlab:open_and_hilite_hyperlink ('ElectricVehicleThermalManagementWithHeatPump/Measurements/From24','error')">ElectricVehicleThermalManagementWithHeatPump/Measurements/From24</a>' not found] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 169)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',169,0)">line 169</a>)] 
+[Warning: Matching "From" for "Goto" '<a href="matlab:open_and_hilite_hyperlink ('ElectricVehicleThermalManagementWithHeatPump/Scenario/Goto3','error')">ElectricVehicleThermalManagementWithHeatPump/Scenario/Goto3</a>' not found] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 169)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',169,0)">line 169</a>)] 
+[Warning: '<a href="matlab:slprivate('open_and_hilite_port_hyperlink', 'hilite', ['ElectricVehicleThermalManagementWithHeatPump/Blower/Scope6'], 'Inport', 1);">Input Port 1</a>' of block '<a href="matlab:open_and_hilite_hyperlink ('ElectricVehicleThermalManagementWithHeatPump/Blower/Scope6','error')">ElectricVehicleThermalManagementWithHeatPump/Blower/Scope6</a>' is not connected.] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 169)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',169,0)">line 169</a>)] 
+[Warning: '<a href="matlab:slprivate('open_and_hilite_port_hyperlink', 'hilite', ['ElectricVehicleThermalManagementWithHeatPump/Radiator/Scope3'], 'Inport', 1);">Input Port 1</a>' of block '<a href="matlab:open_and_hilite_hyperlink ('ElectricVehicleThermalManagementWithHeatPump/Radiator/Scope3','error')">ElectricVehicleThermalManagementWithHeatPump/Radiator/Scope3</a>' is not connected.] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 169)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',169,0)">line 169</a>)] 
+[Warning: '<a href="matlab:slprivate('open_and_hilite_port_hyperlink', 'hilite', ['ElectricVehicleThermalManagementWithHeatPump/Measurements/From24'], 'Outport', 1);">Output Port 1</a>' of block '<a href="matlab:open_and_hilite_hyperlink ('ElectricVehicleThermalManagementWithHeatPump/Measurements/From24','error')">ElectricVehicleThermalManagementWithHeatPump/Measurements/From24</a>' is not connected.] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 169)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',169,0)">line 169</a>)] 
+[Warning: '<a href="matlab:slprivate('open_and_hilite_port_hyperlink', 'hilite', ['ElectricVehicleThermalManagementWithHeatPump/Measurements/Scope'], 'Inport', 1);">Input Port 1</a>' of block '<a href="matlab:open_and_hilite_hyperlink ('ElectricVehicleThermalManagementWithHeatPump/Measurements/Scope','error')">ElectricVehicleThermalManagementWithHeatPump/Measurements/Scope</a>' is not connected.] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 169)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',169,0)">line 169</a>)] 
+[Warning: '<a href="matlab:slprivate('open_and_hilite_port_hyperlink', 'hilite', ['ElectricVehicleThermalManagementWithHeatPump/Controls/From39'], 'Outport', 1);">Output Port 1</a>' of block '<a href="matlab:open_and_hilite_hyperlink ('ElectricVehicleThermalManagementWithHeatPump/Controls/From39','error')">ElectricVehicleThermalManagementWithHeatPump/Controls/From39</a>' is not connected.] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 169)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',169,0)">line 169</a>)] 
+[Warning: '<a href="matlab:slprivate('open_and_hilite_port_hyperlink', 'hilite', ['ElectricVehicleThermalManagementWithHeatPump/Controls/From50'], 'Outport', 1);">Output Port 1</a>' of block '<a href="matlab:open_and_hilite_hyperlink ('ElectricVehicleThermalManagementWithHeatPump/Controls/From50','error')">ElectricVehicleThermalManagementWithHeatPump/Controls/From50</a>' is not connected.] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 169)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',169,0)">line 169</a>)] 
+[Warning: '<a href="matlab:slprivate('open_and_hilite_port_hyperlink', 'hilite', ['ElectricVehicleThermalManagementWithHeatPump/Controls/MPCcontrollerEnable'], 'Outport', 1);">Output Port 1</a>' of block '<a href="matlab:open_and_hilite_hyperlink ('ElectricVehicleThermalManagementWithHeatPump/Controls/MPCcontrollerEnable','error')">ElectricVehicleThermalManagementWithHeatPump/Controls/MPCcontrollerEnable</a>' is not connected.] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 169)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',169,0)">line 169</a>)] 
+[Warning: '<a href="matlab:slprivate('open_and_hilite_port_hyperlink', 'hilite', ['ElectricVehicleThermalManagementWithHeatPump/Controls/Scope12'], 'Inport', 1);">Input Port 1</a>' of block '<a href="matlab:open_and_hilite_hyperlink ('ElectricVehicleThermalManagementWithHeatPump/Controls/Scope12','error')">ElectricVehicleThermalManagementWithHeatPump/Controls/Scope12</a>' is not connected.] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 169)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',169,0)">line 169</a>)] 
+[Warning: '<a href="matlab:slprivate('open_and_hilite_port_hyperlink', 'hilite', ['ElectricVehicleThermalManagementWithHeatPump/Controls/Cabin Air Control/Comfort/Scope'], 'Inport', 1);">Input Port 1</a>' of block '<a href="matlab:open_and_hilite_hyperlink ('ElectricVehicleThermalManagementWithHeatPump/Controls/Cabin Air Control/Comfort/Scope','error')">ElectricVehicleThermalManagementWithHeatPump/Controls/Cabin Air Control/Comfort/Scope</a>' is not
+connected.] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 169)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',169,0)">line 169</a>)] 
+[Sim] Completed in 20.0 s
+[Sim] simlog extracted from simOut successfully.
+[Warning: DCDC temperature path not found.] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED>compute_energy_results', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 526)" style="font-weight:bold">RunThermalComparison_EXTENDED>compute_energy_results</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',526,0)">line 526</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 202)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',202,0)">line 202</a>)] 
+[Save] simlog saved: C:\Users\georg\Desktop\Reposatory\SSY226-Group2\Results\run_2026_11_29_12_14_45\simlog_rule_T7.mat
+
+[Warning: matlab2tikz failed for rule_T7 power: Undefined function 'matlab2tikz' for input arguments of type 'char'.] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED>save_run_plots', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 670)" style="font-weight:bold">RunThermalComparison_EXTENDED>save_run_plots</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',670,0)">line 670</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 232)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',232,0)">line 232</a>)] 
+[Warning: matlab2tikz failed for rule_T7 energy: Undefined function 'matlab2tikz' for input arguments of type 'char'.] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED>save_run_plots', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 693)" style="font-weight:bold">RunThermalComparison_EXTENDED>save_run_plots</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',693,0)">line 693</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 232)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',232,0)">line 232</a>)] 
+[Warning: matlab2tikz failed for rule_T7 battery: Undefined function 'matlab2tikz' for input arguments of type 'char'.] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED>save_run_plots', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 714)" style="font-weight:bold">RunThermalComparison_EXTENDED>save_run_plots</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',714,0)">line 714</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 232)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',232,0)">line 232</a>)] 
+[Warning: matlab2tikz failed for rule_T7 cabin: Undefined function 'matlab2tikz' for input arguments of type 'char'.] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED>save_run_plots', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 736)" style="font-weight:bold">RunThermalComparison_EXTENDED>save_run_plots</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',736,0)">line 736</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 232)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',232,0)">line 232</a>)] 
+[Warning: matlab2tikz failed for rule_T7 motor: Undefined function 'matlab2tikz' for input arguments of type 'char'.] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED>save_run_plots', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 757)" style="font-weight:bold">RunThermalComparison_EXTENDED>save_run_plots</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',757,0)">line 757</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 232)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',232,0)">line 232</a>)] 
+[Warning: matlab2tikz failed for rule_T7 inverter: Undefined function 'matlab2tikz' for input arguments of type 'char'.] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED>save_run_plots', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 778)" style="font-weight:bold">RunThermalComparison_EXTENDED>save_run_plots</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',778,0)">line 778</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 232)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',232,0)">line 232</a>)] 
+[Warning: matlab2tikz failed for rule_T7 DCDC: Undefined function 'matlab2tikz' for input arguments of type 'char'.] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED>save_run_plots', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 799)" style="font-weight:bold">RunThermalComparison_EXTENDED>save_run_plots</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',799,0)">line 799</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('RunThermalComparison_EXTENDED', 'C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m', 232)" style="font-weight:bold">RunThermalComparison_EXTENDED</a> (<a href="matlab: opentoline('C:\Users\georg\Desktop\Reposatory\SSY226-Group2\RunThermalComparison_EXTENDED.m',232,0)">line 232</a>)] 
+[Save] Exported run plots for RULE at -7 C (1 Hz resampled)
+
+[Done] Results saved to workspace as 'comparison_results'
+[Done] MAT file saved: C:\Users\georg\Desktop\Reposatory\SSY226-Group2\Results\run_2026_11_29_12_14_45\comparison_results.mat
+
+[Info] Only one controller was run, so pairwise comparison is skipped.
+[Info] Individual run results were still printed and saved.
+<a href="matlab:print_summary_table(comparison_results, [-7])">Re-print summary table</a>
+diary off

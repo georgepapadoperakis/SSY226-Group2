@@ -60,6 +60,10 @@ if isempty(built)
             Pmin_in_phys; Pmin_out_phys; Tmin_cab_phys; Tmin_cab_phys];
     xmax = [Tmax_phys; Tmax_phys; Tmax_phys; 1.0; Tbmax_phys; ...
             Pmax_in_phys; Pmax_out_phys; Tmax_cab_phys; Tmax_cab_phys];
+    % NEW: upper limit for p_out in the NMPC = 38 bar (R134a critical pressure 40.6 bar; the plant ran past it
+    % with the george_30s_all network and the run stopped). The scaling sx(7) below still uses 50 bar.
+    % The original NMPC never goes above about 36 bar, so it is not affected.
+    xmax(7) = 38.0e5;
 
     %% ── Soft preferred bounds ────────────────────────────────────────────
     xpref_lo = [10 + 273.15;   % motT
@@ -887,9 +891,14 @@ function idx = get_idx_cmdPS(Uord)
 end
 
 function ctrl_vec = packControlOut(controlOut)
-    fields = {'setpoint','thermalMode','cmdRefrigBypass','cmdBlendAir', ...
-              'cmdRadBypass','cmdExvChiller','cmdExvEvap','cmdParallelSerial', ...
-              'clntBatTinFiltered','cmdExvHeatpump','cmdHeater','prev_ctrlmode'};
+    % ORIG fields = {'setpoint','thermalMode','cmdRefrigBypass','cmdBlendAir', ...
+    % ORIG           'cmdRadBypass','cmdExvChiller','cmdExvEvap','cmdParallelSerial', ...
+    % ORIG           'clntBatTinFiltered','cmdExvHeatpump','cmdHeater','prev_ctrlmode'};
+    % NEW (Prashant 25 Nov 2026): the plant gets the rule-identical valve commands
+    % (plant* fields from thermalLogicAndEstimation); the NMPC model keeps using cmd*.
+    fields = {'setpoint','thermalMode','plantRefrigBypass','plantBlendAir', ...
+              'plantRadBypass','plantExvChiller','plantExvEvap','plantParallelSerial', ...
+              'clntBatTinFiltered','plantExvHeatpump','cmdHeater','prev_ctrlmode'};
     ctrl_vec = zeros(numel(fields),1);
     for k = 1:numel(fields)
         ctrl_vec(k) = getStructFieldNumeric(controlOut, fields{k}, 0);

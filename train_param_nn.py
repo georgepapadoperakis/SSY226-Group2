@@ -41,11 +41,24 @@ TEST_TEMPS = [-7]
 # NEW: only inputs that stay inside the training range under the NMPC. The training data come from the
 # rule-based controller; with the 9 inputs above get_tuneS fell back to the original parameters 91 % of the
 # time in closed loop (cabin interior: training range only up to ~13.5 degC).
-FEATURES = ["Tamb_C", "batT_C", "cabAirT_C", "batI_avg"]
+# FEATURES = ["Tamb_C", "batT_C", "cabAirT_C", "batI_avg"]                      # ORIG (4 inputs)
+# NEW (29 Nov 2026): + both pressures. The signal runs now cover the NMPC's pressure region (12-22 bar)
+# as well as the rule-based one, and the pressure parameters clearly depend on the pressure level.
+FEATURES = ["Tamb_C", "batT_C", "cabAirT_C", "batI_avg", "p_in_bar", "p_out_bar"]
 # NEW: parameters that keep the ORIGINAL value (written into nn_george.mat as from_interp, used by get_tuneS)
-FROM_INTERP = [3, 4, 5, 6, 7, 9, 10, 11]
+# FROM_INTERP = [3, 4, 5, 6, 7, 9, 10, 11]                                     # ORIG (network: p1 p2 p8)
+# NEW: the network now also gives p6 and p9 (pressure LEVELS, "level" fit in id_step3_fit.py).
+# p10, p11 (pressure SPEED) stay original: they cannot be identified and keep the RK4 step stable.
+# FROM_INTERP = [3, 4, 5, 7, 10, 11]                                         # 29 Nov (network also p6, p9)
+FROM_INTERP = [3, 4, 5, 6, 7, 9, 10, 11]   # NEW 30 Nov: network gives the cabin parameters only (p1, p2, p8)
+# NEW 30 Nov: selection near the 21 degC setpoint. At the setpoint, rule-based runs barely move the cabin,
+# so the one-step fit cannot see p2 there and pushes it to the 0.1 limit (median 0.10, 50 % at a limit),
+# while the signal runs, which excite the cabin, give p2 = 10 (like the original lookup).
+DROP_RULE_SETPOINT = (19.0, 23.0)   # rule-based windows with cabin air in this band: not used for training (None = keep)
+SIG_WEIGHT = 5.0                    # signal-run windows count this many times in the loss (1 = equal)
 # loss weight per parameter: cabin air (p2, p8) and battery (p3) count most (Prashant)
-P_WEIGHT = np.array([1.0, 3.0, 3.0, 0.5, 0.5, 1.0, 0.5, 3.0, 1.0, 1.0, 1.0])
+# P_WEIGHT = np.array([1.0, 3.0, 3.0, 0.5, 0.5, 1.0, 0.5, 3.0, 1.0, 1.0, 1.0])  # ORIG
+P_WEIGHT = np.array([1.0, 3.0, 3.0, 0.5, 0.5, 3.0, 0.5, 3.0, 3.0, 1.0, 1.0])    # NEW: p6, p9 count most too
 HIDDEN = 32
 EPOCHS = 3000
 LR = 3e-3
@@ -77,7 +90,9 @@ def group_of(r):
     if r["profile"] in TEST_PROFILES:
         return "TEST unseen cycle " + r["profile"]
     if r["T_amb_C"] in TEST_TEMPS:
-        return f"TEST unseen temp {r['T_amb_C']:g}"
+        # ORIG return f"TEST unseen temp {r['T_amb_C']:g}"
+        sig = " (signal runs)" if str(r["profile"]).startswith("SIG") else ""      # NEW: own group
+        return f"TEST unseen temp {r['T_amb_C']:g}{sig}"
     return "train"
 
 
@@ -106,6 +121,21 @@ def window_misfits(R, w0, p):
     return {s: s3.rel_misfit(y[s], v) for s, v in m.items()}
 
 
+def window_rest(R, w0, p):
+    """NEW: how far the model's pressures are from rest at the measured state, relative to p = 1
+    (same measure as the 'level' fit in id_step3_fit.py; lower = settles closer to the measured level)."""
+    Xd, XD = R["Xd_meas"], R["XD"].astype(float)
+    col = {n: i for i, n in enumerate(R["Pname"])}
+    sl = slice(w0, w0 + s3.WIN)
+    ok = np.isfinite(Xd[:, sl]).all(0) & np.isfinite(XD[:, sl, :]).all((0, 2))
+    idx = np.arange(w0, w0 + s3.WIN)[ok]
+    P0 = XD[:, idx, col["P0"]]
+    C = XD[6, idx, col["p6=0"]]; D = P0[6] - C
+    G = XD[5, idx, col["p9=0"]]; E = P0[5] - G
+    return {"p_out": s3.rms(C + p[5] * D) / (s3.rms(C + D) + 1e-30),
+            "p_in": s3.rms(G + p[8] * E) / (s3.rms(G + E) + 1e-30)}
+
+
 # ------------------------------------------------------------------ main
 def main():
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -124,6 +154,15 @@ def main():
     grp = np.array([group_of(r) for r in rows])
     tr = grp == "train"
     print(f"{len(rows)} windows: {tr.sum()} train, {(~tr).sum()} test")
+    # NEW 30 Nov: drop the rule-based windows at the setpoint from training, weight the signal runs
+    sig = np.array([str(r["profile"]).startswith("SIG") for r in rows])
+    cabC = np.array([r["cabAirT"] - 273.15 for r in rows])
+    if DROP_RULE_SETPOINT is not None:
+        drop = (~sig) & (cabC >= DROP_RULE_SETPOINT[0]) & (cabC <= DROP_RULE_SETPOINT[1])
+        print(f"NEW: {int((drop & tr).sum())} rule-based training windows with cabin air "
+              f"{DROP_RULE_SETPOINT[0]:g}..{DROP_RULE_SETPOINT[1]:g} degC not used; "
+              f"signal windows weighted x{SIG_WEIGHT:g}")
+        tr = tr & ~drop
 
     # validation part of the training data (whole runs) for early stopping
     runs_tr = sorted(set(r["run"] for r, t in zip(rows, tr) if t))
@@ -141,15 +180,17 @@ def main():
     net = nn.Sequential(nn.Linear(len(FEATURES), HIDDEN), nn.Tanh(),
                         nn.Linear(HIDDEN, HIDDEN), nn.Tanh(), nn.Linear(HIDDEN, 11))
     opt = torch.optim.Adam(net.parameters(), lr=LR, weight_decay=WEIGHT_DECAY)
-    loss_fn = lambda a, b: (((a - b) ** 2) * wP).mean()
+    # loss_fn = lambda a, b: (((a - b) ** 2) * wP).mean()                          # ORIG
+    wS = t(np.where(sig, SIG_WEIGHT, 1.0))                                           # NEW: per-window weight
+    loss_fn = lambda a, b, w: ((((a - b) ** 2) * wP).mean(1) * w).sum() / w.sum()
     fi, vi = torch.tensor(np.where(fit)[0]), torch.tensor(np.where(is_val)[0])
     best, best_state, since = np.inf, None, 0
     for ep in range(EPOCHS):
         net.train(); opt.zero_grad()
-        l = loss_fn(net(Xn[fi]), Yn[fi]); l.backward(); opt.step()
+        l = loss_fn(net(Xn[fi]), Yn[fi], wS[fi]); l.backward(); opt.step()
         net.eval()
         with torch.no_grad():
-            lv = loss_fn(net(Xn[vi]), Yn[vi]).item()
+            lv = loss_fn(net(Xn[vi]), Yn[vi], wS[vi]).item()
         if lv < best - 1e-5:
             best, best_state, since = lv, {k: v.clone() for k, v in net.state_dict().items()}, 0
         else:
@@ -163,6 +204,13 @@ def main():
     with torch.no_grad():
         P_nn = np.exp(net(Xn).numpy() * ys + ym)
     P_nn = np.clip(P_nn, s3.P_LO, s3.P_HI)
+    # NEW 30 Nov: what the network now gives for p2 where the NMPC needs it
+    Tw = np.array([r["T_amb_C"] for r in rows])
+    for T_ in (-7, -10):
+        m = (cabC >= 19) & (cabC <= 23) & (Tw == T_)
+        if m.any():
+            print(f"NEW: p2 at {T_} degC with cabin 19..23 degC: network {np.median(P_nn[m, 1]):.2f}, "
+                  f"labels {np.median(P[m, 1]):.2f}   (original lookup about 8..10)")
 
     # ---------------- evaluation: misfit of the physics model with different parameter choices
     P_const = np.exp(np.median(Y[tr], 0))                # one fixed set: median of the training labels
@@ -177,6 +225,8 @@ def main():
         for cname, fn in choices.items():
             for s, v in window_misfits(R, int(r["t_start"]), fn(i)).items():
                 res.setdefault((grp[i], cname, s), []).append(v)
+            for s, v in window_rest(R, int(r["t_start"]), fn(i)).items():          # NEW
+                res.setdefault((grp[i], cname, "rest_" + s), []).append(v)
 
     L = [f"Inputs: {FEATURES}",
          f"{tr.sum()} training windows ({len(val_runs)} runs of them for early stopping), "
@@ -194,6 +244,14 @@ def main():
         L.append(f"{'':16s}" + "".join(f"{STATES[s]:>9s}" for s in order))
         for c in choices:
             L.append(f"{c:16s}" + "".join(f"{np.median(res[(g, c, s)]):9.3f}" for s in order))
+    # NEW: pressure LEVEL (distance from rest at the measured pressure, relative to p = 1; lower = better)
+    L.append("\n\nNEW: pressure LEVEL - how far the model's pressure is from rest at the measured pressure")
+    L.append("(median, relative to p = 1; lower = the model settles closer to the real pressure)")
+    for g in sorted(set(grp), key=lambda s: (s != "train", s)):
+        L.append(f"\n== {g}")
+        L.append(f"{'':16s}{'p_in':>9s}{'p_out':>9s}")
+        for c in choices:
+            L.append(f"{c:16s}" + "".join(f"{np.median(res[(g, c, 'rest_' + s)]):9.3f}" for s in ("p_in", "p_out")))
     txt = "\n".join(L)
     print("\n" + txt)
     with open(os.path.join(OUT, "results.txt"), "w") as fh:
