@@ -55,7 +55,7 @@ TEST_KEYS = ["UDDS_0", "UDDS_7", "UDDS_12", "UDDS_20", "UDDS_25", 7, "NEDC_12", 
 # operating points the NMPC actually uses (low pump speeds, continuous heater, high blower flow).
 # Key "C<MODEL>_<|Tamb|>", e.g. "CNN15_15" = NMPC with nn15 at -15 °C; cache file data_cache/CNN15_minus15C.pt.
 # -10 °C is the final test temperature and never used for training.
-CL_MODELS = ("table", "nn11", "nn15", "nn15c", "nn15p", "nn15pc", "nn15cp")
+CL_MODELS = ("table", "nn11", "nn15", "nn15c", "nn15p", "nn15pc", "nn15cp", "nn15pwh", "nn15v1", "nn15v2", "nn15v3")
 cl_key = lambda model, T: f"C{model.upper()}_{abs(int(T))}"
 CL_TRAIN_KEYS = [cl_key(m, T) for m in CL_MODELS for T in (0, 5, 7, 12, 15, 20, 25, 30)]
 CL_TEST_KEYS = [cl_key(m, 10) for m in CL_MODELS]
@@ -70,12 +70,33 @@ CL_TRAIN_KEYS = [k for k in CL_TRAIN_KEYS if _have_cache(k)]     # only the runs
 CL_TEST_KEYS = [k for k in CL_TEST_KEYS if _have_cache(k)]
 # GAMMA_DATA = "rule" (default): train on the rule-based runs only (the models in models/).
 #              "rule+closedloop": also on CL_TRAIN_KEYS -> models in models/closedloop/, results in results/closedloop/
+# Step-signal runs (RunExcitationDataset.m / run_step_data.m): random steps on all six actuators, HFM via the NMPC
+# path (so the coolant loops run parallel). Key "E<CYCLE>_<|Tamb|>", e.g. "EWLTCHW_5"; cache data_cache/EWLTCHW_minus5C.pt.
+# Only training temperatures (TRAIN_T) are used, so the unseen-temperature test (-1 ... -14 °C) stays unseen.
+EX_TRAIN_KEYS = [f"E{c}_{T}" for c in ("WLTCHW", "NEDC", "US06", "UDDS") for T in TRAIN_T]
+EX_TRAIN_KEYS = [k for k in EX_TRAIN_KEYS if _have_cache(k)]
+# GAMMA_DATA = "rule+closedloop+excite": rule-based + NMPC + step-signal runs (GAMMA_EX_REPEAT = n: each counts n times)
+# Branch abdirxgeorgos (25 Nov plant, Prashant): Giorgos's step-signal runs (make_signals.m + signal_mode_step.m, WLTC,
+# 1 h each), copied from branch jargos (train_30s/data_cache/ours/<T>_SIG<n>_DriveCycle.pt) to data_cache/GSIG<n>_minus<T>C.pt.
+# Key "GSIG<n>_<|Tamb|>", e.g. "GSIG2_7" = his SIG2 run at -7 °C.
+SIG_KEYS = sorted(f"{p.name.split('_')[0]}_{int(p.name.split('minus')[1][:-4])}" for p in DATA_CACHE.glob("GSIG*_minus*C.pt"))
+# GAMMA_DATA = "rule+sig": our rule-based runs (re-recorded on the 25 Nov plant) + Giorgos's step runs (GAMMA_SIG_REPEAT = n).
+#   Test: WLTC rule-based runs at -1, -3, -8, -11 °C on the same plant (never in training).
 DATA_MODE = os.environ.get("GAMMA_DATA", "rule").strip().lower()
-if DATA_MODE not in ("rule", "rule+closedloop"):
-    raise ValueError(f"GAMMA_DATA must be 'rule' or 'rule+closedloop', not {DATA_MODE!r}")
-if DATA_MODE == "rule+closedloop":
+if DATA_MODE not in ("rule", "rule+closedloop", "rule+closedloop+excite", "rule+sig"):
+    raise ValueError(f"GAMMA_DATA must be 'rule', 'rule+closedloop', 'rule+closedloop+excite' or 'rule+sig', not {DATA_MODE!r}")
+if DATA_MODE == "rule+sig":
+    TRAIN_KEYS = TRAIN_KEYS + SIG_KEYS * max(1, int(os.environ.get("GAMMA_SIG_REPEAT", "1")))
+    TEST_KEYS = [1, 3, 8, 11]
+    _SUB = os.environ.get("GAMMA_MODEL_SUBDIR", "nn15g").strip() or "nn15g"
+    MODELS, RESULTS_PY = HERE / "models" / _SUB, HERE / "results" / _SUB
+    (MODELS / "history").mkdir(parents=True, exist_ok=True)
+    RESULTS_PY.mkdir(parents=True, exist_ok=True)
+if DATA_MODE.startswith("rule+closedloop"):
     # GAMMA_CL_REPEAT = n: each closed-loop run counts n times (more weight on the NMPC operating region)
     TRAIN_KEYS = TRAIN_KEYS + CL_TRAIN_KEYS * max(1, int(os.environ.get("GAMMA_CL_REPEAT", "1")))
+    if DATA_MODE.endswith("+excite"):
+        TRAIN_KEYS = TRAIN_KEYS + EX_TRAIN_KEYS * max(1, int(os.environ.get("GAMMA_EX_REPEAT", "1")))
     _SUB = os.environ.get("GAMMA_MODEL_SUBDIR", "closedloop").strip() or "closedloop"   # e.g. "parallel"
     MODELS, RESULTS_PY = HERE / "models" / _SUB, HERE / "results" / _SUB
     (MODELS / "history").mkdir(parents=True, exist_ok=True)
@@ -126,7 +147,7 @@ def build_closedloop_cache(results_dir=None, verbose=True):
     results_dir = Path(results_dir) if results_dir else HERE.parent / "Results"
     found = {}
     for path in glob.glob(str(results_dir / "run_*_WLTCHW_nmpc-*" / "training_data_nmpc_T*_WLTCHW.mat")):
-        m_run = re.search(r"_nmpc-(table|nn11|nn15|nn15c|nn15p|nn15pc|nn15cp)$", os.path.basename(os.path.dirname(path)))
+        m_run = re.search(r"_nmpc-(table|nn11|nn15|nn15c|nn15p|nn15pc|nn15cp|nn15pwh|nn15v1|nn15v2|nn15v3)$", os.path.basename(os.path.dirname(path)))
         m = re.fullmatch(r"training_data_nmpc_T(\d+)_WLTCHW\.mat", os.path.basename(path))
         if not (m_run and m):
             continue
@@ -148,6 +169,35 @@ def build_closedloop_cache(results_dir=None, verbose=True):
         torch.save(prof, cache)
         if verbose:
             print(f"  closed-loop run {key}: {os.path.relpath(path, results_dir)} -> {cache.name} ({time.time() - t0:.0f} s)",
+                  flush=True)
+    return sorted(found)
+
+
+def build_excite_cache(results_dir=None, verbose=True):
+    """Preprocess the step-signal runs (Results/run_*_<CYCLE>_excite-s<seed>/training_data_excite_T<T>_<CYCLE>.mat)
+    into data_cache/E<CYCLE>_minus<T>C.pt (newest run per key; the coolant loops ran parallel, as in the NMPC runs).
+    Returns the keys found."""
+    import glob, re, time
+    results_dir = Path(results_dir) if results_dir else HERE.parent / "Results"
+    found = {}
+    for path in glob.glob(str(results_dir / "run_*_excite-s*" / "training_data_excite_T*_*.mat")):
+        m = re.fullmatch(r"training_data_excite_T(\d+)_([A-Z0-9]+)\.mat", os.path.basename(path))
+        if not m:
+            continue
+        key = f"E{m.group(2)}_{int(m.group(1))}"
+        if key not in found or os.path.getmtime(path) > os.path.getmtime(found[key]):
+            found[key] = path
+    for key, path in sorted(found.items()):
+        cache = cache_file(key)
+        if cache.exists() and cache.stat().st_mtime >= os.path.getmtime(path):
+            continue
+        t0 = time.time()
+        prof = load_new_profile(path)
+        prof["ctrl"]["cmdParallelSerial"] = torch.zeros_like(prof["ctrl"]["cmdParallelSerial"])
+        prof["plant_parallel"] = True
+        torch.save(prof, cache)
+        if verbose:
+            print(f"  step-signal run {key}: {os.path.relpath(path, results_dir)} -> {cache.name} ({time.time() - t0:.0f} s)",
                   flush=True)
     return sorted(found)
 

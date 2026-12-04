@@ -90,11 +90,15 @@ HEATER_PWR_WEIGHT = 1;
 switch lower(COM_MODEL)
     case 'nn15v2', COM_FIXES = true;  USE_GAMMANET = true; GAMMA_MODEL_DIR = 'nn15v2';
                    COM_PLANT_PARALLEL = true; HEATER_PWR_WEIGHT = 10;
+    case 'nn15v3', COM_FIXES = true;  USE_GAMMANET = true; GAMMA_MODEL_DIR = 'nn15v3';   % v2 settings, network v3
+                   COM_PLANT_PARALLEL = true; HEATER_PWR_WEIGHT = 10;                     % (v2 recipe + step data)
+    case 'nn15g', COM_FIXES = true;  USE_GAMMANET = true; GAMMA_MODEL_DIR = 'nn15g';     % branch abdirxgeorgos: 25 Nov plant,
+                  COM_PLANT_PARALLEL = false; HEATER_PWR_WEIGHT = 10;                  % our rule runs + Giorgos's step runs
     case 'table', COM_FIXES = false; USE_GAMMANET = false;
     case 'nn11',  COM_FIXES = false; USE_GAMMANET = true;
     case 'nn15v1', COM_FIXES = true; USE_GAMMANET = true;
     otherwise, error('init_nmpc:badModel', ...
-        'COM_MODEL must be ''nn15v2'', ''nn15v1'', ''nn11'' or ''table'' (got ''%s'').', COM_MODEL);
+        'COM_MODEL must be ''nn15g'', ''nn15v2'', ''nn15v3'', ''nn15v1'', ''nn11'' or ''table'' (got ''%s'').', COM_MODEL);
 end
 assignin('base', 'GAMMA_MODEL_DIR', GAMMA_MODEL_DIR);
 assignin('base', 'COM_PLANT_PARALLEL', COM_PLANT_PARALLEL);

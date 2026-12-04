@@ -33,7 +33,10 @@ repoRoot = fileparts(mfilename('fullpath'));
 addpath(repoRoot);
 addpath(fullfile(repoRoot, 'Data'));
 addpath(fullfile(repoRoot, 'Source Files'));
-addpath(fullfile(repoRoot, 'casadi-3.7.1-windows64-matlab2018b'));
+if ispc  % bundled CasADi is the Windows build; on macOS/Linux add your own CasADi to the path first
+    addpath(fullfile(repoRoot, 'casadi-3.7.1-windows64-matlab2018b'));
+end
+addpath(genpath(fullfile(repoRoot, 'PlotingFunctions', 'matlab2tikz')));
 
 try
     val = py.CoolProp.CoolProp.PropsSI('C', 'T', 273.15, 'P', 101325, 'Air');
@@ -92,8 +95,8 @@ end
         error('RunThermalComparison:badInput', ...
               'Usage: RunThermalComparison() or RunThermalComparison(controller, temps [, cycles [, saveSimlog [, comModel]]])');
     end
-    if ~isempty(comModel) && ~ismember(comModel, {'nn15v2', 'nn15v1', 'nn11', 'table'})
-        error('RunThermalComparison:badModel', 'comModel must be ''nn15v2'', ''nn15v1'', ''nn11'' or ''table''.');
+    if ~isempty(comModel) && ~ismember(comModel, {'nn15g', 'nn15v2', 'nn15v3', 'nn15v1', 'nn11', 'table'})
+        error('RunThermalComparison:badModel', 'comModel must be ''nn15g'', ''nn15v2'', ''nn15v3'', ''nn15v1'', ''nn11'' or ''table''.');
     end
 
     ctrl_sel = lower(string(ctrl_sel));
@@ -108,15 +111,15 @@ end
     end
 
     %% ── Validate temperatures ────────────────────────────────────────────
-    valid_temps = [0, -5, -7, -10, -12, -15, -20, -25, -30];
+    valid_temps = [0, -5, -7, -10, -12, -15, -20, -25, -30];   % 'all'; any whole degree in [-30, 0] works
     if (ischar(temp_sel) || isstring(temp_sel)) && strcmpi(temp_sel, 'all')
         temp_sel = valid_temps;
     end
     temps = temp_sel(:)';   % row vector
     for T = temps
-        if ~ismember(T, valid_temps)
+        if T ~= round(T) || T > 0 || T < -30
             error('RunThermalComparison:badTemp', ...
-                  'Temperature %d not supported. Choose from: %s', T, mat2str(valid_temps));
+                  'Temperature %g not supported: whole degrees from -30 to 0 °C.', T);
         end
     end
 
@@ -379,8 +382,10 @@ function set_cold_weather_scenario(MODEL, T_amb_C, cycle)
     set_param([subsys '/Number of Occupants'],        'Value', '1');
 
     % Initial refrigerant pressure [MPa] ~ R134a saturation pressure at ambient (CoolProp)
-    ref_p_map = containers.Map([0, -5, -7, -10, -12, -15, -20, -25, -30], ...
-                               [0.29, 0.25, 0.22, 0.20, 0.185, 0.165, 0.13, 0.105, 0.085]);
+    % (linear interpolation between the listed temperatures, for in-between test temperatures such as -3 °C)
+    ref_T = [-30, -25, -20, -15, -12, -10, -7, -5, 0];
+    ref_p = [0.085, 0.105, 0.13, 0.165, 0.185, 0.20, 0.22, 0.25, 0.29];
+    ref_p_map = @(T) interp1(ref_T, ref_p, T, 'linear');
 
     assignin(mws, 'cabin_p_init',           0.101325);
     assignin(mws, 'cabin_T_init',           T_amb_C);

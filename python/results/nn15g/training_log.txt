@@ -1,0 +1,54 @@
+[04/12/2026 15:00:17.22] started 
+[04/12/2026 15:00:17.22] 1/3 check the training data: rule-based caches + Giorgos step runs, no closed-loop runs 
+OK 27 training runs, test [1, 3, 8, 11]
+training runs: 27 [0, 5, 10, 15, 20, 30, 'NEDC_0', 'NEDC_5', 'NEDC_10', 'NEDC_15', 'NEDC_20', 'NEDC_30', 'US06_0', 'US06_5', 'US06_10', 'US06_15', 'US06_20', 'US06_30', 'GSIG1_10', 'GSIG1_15', 'GSIG1_5', 'GSIG1_7', 'GSIG2_10', 'GSIG2_15', 'GSIG2_5', 'GSIG2_7', 'GSIG3_7']
+test runs: [1, 3, 8, 11]
+[04/12/2026 15:00:23.72] 2/3 train_gamma15_step2_fixed_com.py 80 60 
+[  0.0 min] baseline: γ12 network on the original COM, 1-h free runs of the 8 test runs
+[  0.5 min] γ12 network + γ13..15 = 1 on the fixed COM (before fine-tuning)
+[  1.0 min]   orig COM          comp 0.59 °C  cab air 1.92 °C  p_in 0.28 bar  p_out 1.56 bar  |p_in drift| 0.08 bar/h
+[  1.0 min]   fixed, untrained  comp 6.51 °C  cab air 5.19 °C  p_in 0.45 bar  p_out 19.98 bar  |p_in drift| 0.51 bar/h
+[  1.0 min] step 1/3: 300 s windows, all 15 γ (warm start)
+  iter    0  loss 316.5977  lr 2.0e-03      6s
+  iter   10  loss  10.7858  lr 2.0e-03     62s
+  iter   20  loss   2.9670  lr 2.0e-03    119s
+  iter   30  loss   1.0135  lr 2.0e-03    174s
+  iter   40  loss   1.0071  lr 2.0e-03    231s
+  iter   50  loss   1.7692  lr 2.0e-03    288s
+  iter   60  loss   0.7497  lr 2.0e-03    343s
+  iter   70  loss   1.6320  lr 2.0e-03    400s
+  iter   80  loss   0.9773  lr 2.0e-03    460s
+  iter   90  loss   0.5026  lr 2.0e-03    517s
+  iter  100  loss   1.2015  lr 2.0e-03    574s
+  iter  110  loss   0.5485  lr 1.0e-03    634s
+  iter  120  loss   0.6300  lr 1.0e-03    697s
+  iter  130  loss   0.4560  lr 1.0e-03    759s
+  iter  140  loss   0.3782  lr 5.0e-04    820s
+  iter  149  loss   0.5778  lr 5.0e-04    873s
+[ 15.7 min] step 2/3: 300 s windows incl. start-up, p_out at 3 bar
+  iter    0  loss   0.4816  lr 1.0e-03      6s
+  iter   10  loss   0.3624  lr 1.0e-03     66s
+  iter   20  loss   0.3918  lr 1.0e-03    126s
+  iter   30  loss   0.4928  lr 1.0e-03    186s
+  iter   40  loss   0.3945  lr 1.0e-03    247s
+  iter   50  loss   0.4980  lr 1.0e-03    313s
+  iter   59  loss   0.6462  lr 1.0e-03    369s
+[ 21.9 min] step 3/3: free-run fine-tuning (γ12 recipe), 80 iterations
+[ 22.5 min]   iter   0  loss 0.9642  start-up 1.4745  mid-run 1.0300  windows 0.3883  mean γ12 0.74     28s
+[ 25.1 min]   iter   5  loss 1.5187  start-up 0.3404  mid-run 0.7682  windows 3.4474  mean γ12 0.75    184s
+[ 28.0 min]   iter  10  loss 0.4976  start-up 0.3959  mid-run 0.6094  windows 0.4876  mean γ12 0.75    356s
+[ 30.8 min]   iter  15  loss 0.3476  start-up 0.2955  mid-run 0.3025  windows 0.4450  mean γ12 0.75    522s
+[ 33.7 min]   iter  20  loss 0.4746  start-up 0.3926  mid-run 0.5152  windows 0.5159  mean γ12 0.75    697s
+[ 36.3 min]   iter  25  loss 0.7961  start-up 0.1779  mid-run 0.2700  windows 1.9406  mean γ12 0.75    854s
+[ 39.0 min]   iter  30  loss 0.6586  start-up 0.6350  mid-run 0.6085  windows 0.7324  mean γ12 0.75   1014s
+[ 41.8 min]   iter  35  loss 0.3508  start-up 0.2550  mid-run 0.4686  windows 0.3288  mean γ12 0.75   1181s
+[ 44.6 min]   iter  40  loss 0.4722  start-up 0.1925  mid-run 0.7533  windows 0.4707  mean γ12 0.75   1350s
+[ 47.4 min]   iter  45  loss 0.5587  start-up 0.2514  mid-run 0.6083  windows 0.8165  mean γ12 0.76   1519s
+[ 49.0 min]   time budget reached after 49 iterations
+[ 49.1 min] saved C:\Users\abdir\Documents\Project_LP2\SSY226-abdirxgeorgos\python\models\nn15g\gamma15_fixed_com.pt; evaluating
+[ 49.6 min]   fixed, trained    comp 0.40 °C  cab air 1.46 °C  p_in 0.05 bar  p_out 3.13 bar  |p_in drift| 0.05 bar/h
+[ 49.6 min] saved C:\Users\abdir\Documents\Project_LP2\SSY226-abdirxgeorgos\python\results\nn15g\gamma15_training_eval.pt
+[04/12/2026 15:50:01.44] 3/3 export_networks_to_matlab.py 
+skipped C:\Users\abdir\Documents\Project_LP2\SSY226-abdirxgeorgos\python\models\nn15g\gamma11_original_com.pt (not there)
+saved C:\Users\abdir\Documents\Project_LP2\SSY226-abdirxgeorgos\python\models\nn15g\gamma15_fixed_com.mat  (15 γ, 100 test cases)
+[04/12/2026 15:50:06.74] ALL DONE 
