@@ -1,0 +1,45 @@
+30-s prediction error (RMSE over all windows and steps; K, bar), 30-s windows every 15 s.
+This is the error the NMPC sees: start at the measured state, Simscape's inputs for 30 s.
+
+== train  (5594 windows)
+                                       motT     invT    dcdcT     batT     p_in    p_out  cabIntT  cabAirT   OOD
+lookup table                          0.377    0.457    0.718    0.135    0.052    5.379    0.510    0.601     0%
+nn_george (one-step)                  0.377    0.457    0.718    0.135    0.052    5.373    0.021    0.339     0%
+nn_george04inputs (one-step)          0.377    0.457    0.718    0.135    0.052    5.380    0.044    0.332     1%
+nn_george_30s (30-s)                  0.377    0.457    0.718    0.135    0.052    5.379    0.023    0.308     0%
+nn_george_30s_all (30-s)              0.190    0.237    0.718    0.036    0.051    0.870    0.022    0.272     0%
+nn_george_30s_all_abd (30-s)          0.194    0.249    0.723    0.045    0.051    0.893    0.040    0.292     0%
+nn_george_30s_all_abd_nmpc (30-s)     0.177    0.231    0.716    0.036    0.051    0.825    0.976    0.722     0%
+nn_george_6in_pressure (one-step)     0.377    0.457    0.722    0.135    0.051    1.585    0.019    0.312     0%
+nn_george_range001 (one-step)         0.438    0.398    0.734    0.474    0.052    3.607    0.042    0.528     1%
+NEW: 30-s, 8 from NN, ABD data        0.235    0.287    0.736    0.038    0.052    0.836    0.028    0.280     0%
+
+== TEST unseen temp -7 (signal runs)  (714 windows)
+                                       motT     invT    dcdcT     batT     p_in    p_out  cabIntT  cabAirT   OOD
+lookup table                          0.277    0.477    0.993    0.159    0.093    7.752    0.627    0.676     0%
+nn_george (one-step)                  0.277    0.477    0.993    0.159    0.093    7.741    0.035    0.506     0%
+nn_george04inputs (one-step)          0.277    0.477    0.993    0.159    0.093    7.749    0.118    0.617     1%
+nn_george_30s (30-s)                  0.277    0.477    0.993    0.159    0.093    7.745    0.043    0.558     0%
+nn_george_30s_all (30-s)              0.155    0.217    0.973    0.067    0.092    1.695    0.040    0.446     0%
+nn_george_30s_all_abd (30-s)          0.166    0.235    0.980    0.070    0.093    1.719    0.053    0.491     0%
+nn_george_30s_all_abd_nmpc (30-s)     0.134    0.200    0.968    0.055    0.093    1.627    0.818    0.965     0%
+nn_george_6in_pressure (one-step)     0.277    0.477    0.990    0.159    0.093    2.239    0.035    0.543     0%
+nn_george_range001 (one-step)         0.452    0.407    0.969    0.608    0.094    5.959    0.117    1.067     1%
+NEW: 30-s, 8 from NN, ABD data        0.191    0.235    0.981    0.066    0.093    1.617    0.061    0.469     0%
+
+Same windows, but started as the NMPC feeds the model in closed loop: cabin interior = cabin air.
+(Not trained on. Shows how table and network behave inside the NMPC; cabIntT column not meaningful.)
+
+== train, cabin interior = cabin air  (5594 windows)
+                                       motT     invT    dcdcT     batT     p_in    p_out  cabIntT  cabAirT
+lookup table                          0.377    0.457    0.718    0.135    0.052    5.188   18.002    3.523
+NEW: 30-s, 8 from NN, ABD data        0.235    0.287    0.736    0.038    0.052    0.836   18.059    1.976
+
+== TEST unseen temp -7 (signal runs), cabin interior = cabin air  (714 windows)
+                                       motT     invT    dcdcT     batT     p_in    p_out  cabIntT  cabAirT
+lookup table                          0.277    0.477    0.993    0.159    0.093    7.536   17.167    3.423
+NEW: 30-s, 8 from NN, ABD data        0.191    0.235    0.981    0.066    0.093    1.616   17.089    2.964
+
+p2 at -7 degC with cabin 19..23 degC: new network 7.97, lookup table 9.36
+p2 at -10 degC with cabin 19..23 degC: new network 3.79, lookup table 10.00
+median at -7 degC, new network / lookup table: p1 0.15/1.61  p2 8.28/10.00  p3 0.85/0.80  p4 0.10/1.63  p5 0.80/0.35  p6 2.03/2.35  p7 5.05/5.05  p8 0.80/0.92  p9 0.10/0.10  p10 0.10/2.09  p11 10.00/10.00

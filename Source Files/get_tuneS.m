@@ -10,12 +10,16 @@ function tuneS = get_tuneS(x_meas, Tamb_C, batI, speed, TV)
 %       SCHED_MODE = 'george';     % neural network from nn_george.mat
 %       SCHED_MODE = 'partner1';   % neural network from nn_partner1.mat ...
 %
-%   Out-of-distribution fallback: if the current operating point lies outside
-%   the network's training envelope (env_lo/env_hi in the nn_*.mat file), or the
-%   network returns non-finite values, the interpolated parameters are used.
+% ORIG   Out-of-distribution fallback: if the current operating point lies outside
+% ORIG   the network's training envelope (env_lo/env_hi in the nn_*.mat file), or the
+% ORIG   network returns non-finite values, the interpolated parameters are used.
+%   NEW: no fallback to the table. If an input lies outside the network's training
+%   range (env_lo/env_hi in the nn_*.mat file), it is set to the nearest edge of the
+%   range and the network is still used (ood_flag = 1 marks those steps).
 %
 %   Every call is logged to the base workspace variable gamma_log:
 %       [step, Tamb_C, ood_flag, p1..p11 (used), p1..p11 (interpolation)]
+%   ood_flag = 1: at least one input was outside the training range (and was clamped)
 %
 %   Call  clear get_tuneS  before each new simulation (the runner does this).
 %
@@ -74,13 +78,28 @@ if strcmpi(mode, 'interp')
     p = p_interp;
 else
     feat = build_features(net.features, x_meas, Tamb_C, batI(1), speed(1), batI_avg);
-    if isfield(net, 'env_lo') && any(feat < net.env_lo(:) | feat > net.env_hi(:))
-        p = p_interp; ood = 1;
-    else
-        p = nn_forward(net, feat);
-        if ~all(isfinite(p)), p = p_interp; ood = 1; end
-                if isfield(net, 'from_interp'), p(net.from_interp) = p_interp(net.from_interp); 
-                end   % NEW: hybrid
+       
+    % ORIG if isfield(net, 'env_lo') && any(feat < net.env_lo(:) | feat > net.env_hi(:))
+    % ORIG     p = p_interp; ood = 1;
+    % ORIG else
+    % ORIG     p = nn_forward(net, feat);
+    % ORIG     if ~all(isfinite(p)), p = p_interp; ood = 1; end
+    % ORIG             if isfield(net, 'from_interp'), p(net.from_interp) = p_interp(net.from_interp);
+    % ORIG             end   % NEW: hybrid
+    % ORIG end
+    % NEW: never fall back to the lookup table. An input outside the training range is set to the
+    %      nearest edge of that range and the NETWORK gives the parameters. ood = 1 still marks
+    %      those steps in gamma_log (column 3), so you can report how often it happened.
+    if isfield(net, 'env_lo')
+        if any(feat < net.env_lo(:) | feat > net.env_hi(:)), ood = 1; end
+        feat = min(max(feat, net.env_lo(:)), net.env_hi(:));
+    end
+    p = nn_forward(net, feat);
+    if ~all(isfinite(p))       % cannot happen with clamped inputs; stop rather than use the table silently
+        error('get_tuneS:nonFinite', 'Network %s gave non-finite parameters at step %d.', mode, k);
+    end
+    if isfield(net, 'from_interp') && ~isempty(net.from_interp)                  % hybrid networks only
+        p(net.from_interp) = p_interp(net.from_interp);
     end
 end
 

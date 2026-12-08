@@ -28,6 +28,31 @@ NEW (3 Dec): ALL_FROM_NN = True -> the network gives ALL 11 parameters (nothing 
   - writes nn_george_30s_all.mat (SCHED_MODE = 'george_30s_all') and param_nn_output_30s_all/, so
     nn_george_30s.mat (cabin only) stays.   ALL_FROM_NN = False gives the cabin-only version as before.
 
+NEW (5 Dec): RULE_DATA = "abdirahman" -> ONLY Abdirahman's 18 rule-based runs (WLTCHW, NEDC, US06 at
+  0..-30 degC; Data/converted_abd, made by convert_abdirahman.py) + our step-signal runs (Data/converted/*_SIG*).
+  Our own rule-based runs are not loaded at all. The 3 step runs at -7 degC (TEST_TEMPS) are kept out as the
+  unseen test; set TEST_TEMPS = [] to train on all 9 step runs, as Abdirahman's nn15g.
+  Writes nn_george_30s_all_abd.mat (SCHED_MODE = 'george_30s_all_abd') and param_nn_output_30s_all_abd/.
+  RULE_DATA = "ours" gives the version before.
+
+NEW (6 Dec): NMPC_CABINT = True -> the model is used as the NMPC uses it in closed loop. The NMPC's measured
+  cabin-interior state (x_meas(8)) is the CABIN AIR temperature (found with the debug log in get_tuneS), while our
+  data holds the wall temperature. So every 30-s window now starts with cabin interior = cabin air, the cabin
+  interior is not scored (weight 0), and it is not a network input (it would only repeat cabin air).
+  Names get "_nmpc": nn_george_30s_all_abd_nmpc.mat (SCHED_MODE = 'george_30s_all_abd_nmpc').
+  The report and plot_rmse_vs_temp.py then also evaluate the older networks under these closed-loop conditions.
+
+NEW (7 Dec): NMPC_CABINT = False + WALLS_NO_INPUT + TABLE_PARAMS = [7, 9, 11]. The closed-loop test of the _nmpc
+  network (+51 % energy at -7 degC) showed that starting the windows with cabin interior = cabin air pushes p2 about
+  10x below the table (the model then thinks heating barely warms the cabin, so the NMPC over-heats).
+  param_identifiability.py showed: with the TRUE wall temperature the table already predicts the cabin well, and
+  p7, p9, p11 cannot be learned from the data (almost no effect on the 30-s prediction). So now:
+  - every window starts with the true wall temperature (as the lookup table was tuned), cabin interior scored x2
+  - the wall temperature is still NOT a network input (in the NMPC it is the cabin air -> out of range)
+  - the network gives p1-p6, p8, p10; p7, p9, p11 come from the lookup table (from_interp, as get_tuneS supports)
+  Writes nn_george_30s_8p_abd_walls.mat (SCHED_MODE = 'george_30s_8p_abd_walls'); the other networks stay.
+  The report also shows the 30-s error with cabin interior = cabin air (what the NMPC feeds the model).
+
 The report compares, on the SAME 30-s windows: the lookup table, our earlier networks (nn_george*.mat in the
 repo folder: one-step labels) and the new 30-s network, per test group. That 30-s error is what the NMPC needs.
 """
@@ -36,7 +61,11 @@ import math
 import os
 import time
 
-os.environ.setdefault("GAMMA_STATE_W", "8:4,7:2")     # loss weight: cabin air x4, cabin interior x2
+# ORIG NMPC_CABINT = True                                # NEW (6 Dec): cabin interior as the NMPC measures it (see above)
+NMPC_CABINT = False                                    # NEW (7 Dec): False = true wall temperature at the window start
+# ORIG os.environ.setdefault("GAMMA_STATE_W", "8:4,7:2")     # loss weight: cabin air x4, cabin interior x2
+os.environ.setdefault("GAMMA_STATE_W", "8:4,7:0" if NMPC_CABINT else "8:4,7:2")   # cabin air x4; cabin interior
+                                                       # x2, or not scored when it is not measured (NMPC_CABINT)
 
 import numpy as np
 import scipy.io as sio
@@ -54,20 +83,39 @@ REPO = G.REPO
 CONV = REPO / "Data" / "converted"
 CACHE = G.DATA_CACHE / "ours"
 ALL_FROM_NN = True                                     # NEW: all 11 parameters from the network (False = p1, p2, p8)
-NET_NAME = "george_30s_all" if ALL_FROM_NN else "george_30s"                     # NEW
-# ORIG OUT = REPO / "param_nn_output_30s"
-OUT = REPO / ("param_nn_output_30s_all" if ALL_FROM_NN else "param_nn_output_30s")
+RULE_DATA = "abdirahman"                               # NEW (5 Dec): "abdirahman" = his 18 rule runs + our step runs;
+                                                       #              "ours" = our rule runs + our step runs (before)
+CONV_ABD = REPO / "Data" / "converted_abd"             # NEW: his runs in our format (convert_abdirahman.py)
+CACHE_ABD = G.DATA_CACHE / "abd"                       # NEW
+WALLS_NO_INPUT = True                                  # NEW (7 Dec): wall temperature never a network input
+TABLE_PARAMS = [7, 9, 11]                              # NEW (7 Dec): from the lookup table (1-based); [] = all 11 from NN
+# ORIG NET_NAME = "george_30s_all" if ALL_FROM_NN else "george_30s"                     # NEW
+# ORIG NET_NAME = ("george_30s_all" if ALL_FROM_NN else "george_30s") + ("_abd" if RULE_DATA == "abdirahman" else "") \
+# ORIG            + ("_nmpc" if NMPC_CABINT else "")                                    # NEW: _nmpc
+NET_NAME = ("george_30s" + (("_all" if not TABLE_PARAMS else f"_{11 - len(TABLE_PARAMS)}p") if ALL_FROM_NN else "")
+            + ("_abd" if RULE_DATA == "abdirahman" else "")
+            + ("_nmpc" if NMPC_CABINT else ("_walls" if WALLS_NO_INPUT else "")))       # NEW (7 Dec): _8p, _walls
+# ORIG OUT = REPO / ("param_nn_output_30s_all" if ALL_FROM_NN else "param_nn_output_30s")
+OUT = REPO / ("param_nn_output_" + NET_NAME[len("george_"):])
 # ORIG NET_OUT = REPO / "nn_george_30s.mat"                   # SCHED_MODE = 'george_30s' in MATLAB
 NET_OUT = REPO / f"nn_{NET_NAME}.mat"                   # SCHED_MODE = NET_NAME in MATLAB
 TABLE_FILE = REPO / "Data" / "tunedVariables_minus5_minus10.mat"
 
 # ORIG FEATURES = ["Tamb_C", "batT_C", "cabAirT_C", "batI_avg", "p_in_bar", "p_out_bar"]   # as get_tuneS
+# ORIG FEATURES = ["Tamb_C", "batT_C", "cabAirT_C", "batI_avg", "p_in_bar", "p_out_bar"] + \
+# ORIG            (["motT_C", "invT_C", "dcdcT_C", "cabIntT_C"] if ALL_FROM_NN else [])   # names as get_tuneS
+# ORIG FEATURES = ["Tamb_C", "batT_C", "cabAirT_C", "batI_avg", "p_in_bar", "p_out_bar"] + \
+# ORIG            (["motT_C", "invT_C", "dcdcT_C"] if ALL_FROM_NN else []) + \
+# ORIG            (["cabIntT_C"] if ALL_FROM_NN and not NMPC_CABINT else [])          # names as get_tuneS
 FEATURES = ["Tamb_C", "batT_C", "cabAirT_C", "batI_avg", "p_in_bar", "p_out_bar"] + \
-           (["motT_C", "invT_C", "dcdcT_C", "cabIntT_C"] if ALL_FROM_NN else [])   # names as get_tuneS
+           (["motT_C", "invT_C", "dcdcT_C"] if ALL_FROM_NN else []) + \
+           (["cabIntT_C"] if ALL_FROM_NN and not NMPC_CABINT and not WALLS_NO_INPUT else [])   # NEW: WALLS_NO_INPUT
 # ORIG NET_PARAMS = [0, 1, 7]                                 # p1, p2, p8 from the network (0-based)
-NET_PARAMS = list(range(11)) if ALL_FROM_NN else [0, 1, 7]   # which parameters the network gives (0-based)
+# ORIG NET_PARAMS = list(range(11)) if ALL_FROM_NN else [0, 1, 7]   # which parameters the network gives (0-based)
+NET_PARAMS = [i for i in range(11) if i + 1 not in TABLE_PARAMS] if ALL_FROM_NN else [0, 1, 7]   # NEW (0-based)
 # ORIG FROM_INTERP = [3, 4, 5, 6, 7, 9, 10, 11]               # the rest from the lookup table (1-based, for MATLAB)
-FROM_INTERP = [] if ALL_FROM_NN else [3, 4, 5, 6, 7, 9, 10, 11]   # the rest from the table (1-based, MATLAB)
+# ORIG FROM_INTERP = [] if ALL_FROM_NN else [3, 4, 5, 6, 7, 9, 10, 11]   # the rest from the table (1-based, MATLAB)
+FROM_INTERP = list(TABLE_PARAMS) if ALL_FROM_NN else [3, 4, 5, 6, 7, 9, 10, 11]   # NEW: from the table (1-based)
 PRETRAIN_ITERS = 1500 if ALL_FROM_NN else 0            # NEW: first copy the lookup table, then the 30-s training
 TEST_PROFILES = ["NEDC", "CONST60"]                    # held out, as in train_param_nn.py
 TEST_TEMPS = [-7]
@@ -108,11 +156,15 @@ def load_converted(path):
     return prof
 
 
-def load_all_ours():
+# ORIG def load_all_ours():
+def load_all_ours(CONV=CONV, CACHE=CACHE, hint="run convert_simlogs.py first",
+                  pattern="tuning_data_*.mat"):                    # NEW: folder and file pattern as arguments
     os.makedirs(CACHE, exist_ok=True)
-    files = sorted(glob.glob(str(CONV / "tuning_data_*.mat")))
+    # ORIG files = sorted(glob.glob(str(CONV / "tuning_data_*.mat")))
+    files = sorted(glob.glob(str(CONV / pattern)))
     if not files:
-        raise FileNotFoundError(f"No runs in {CONV}: run convert_simlogs.py first")
+        # ORIG raise FileNotFoundError(f"No runs in {CONV}: run convert_simlogs.py first")
+        raise FileNotFoundError(f"No runs in {CONV}: {hint}")
     profs = {}
     for i, fn in enumerate(files):
         name = os.path.basename(fn)[len("tuning_data_"):-4]
@@ -128,6 +180,10 @@ def load_all_ours():
 
 
 def group_of(prof):
+    if RULE_DATA == "abdirahman":                        # NEW: his rule runs + our step runs; -7 degC step runs = test
+        if prof["profile"].startswith("SIG") and prof["Tamb"] in TEST_TEMPS:
+            return f"TEST unseen temp {prof['Tamb']:g} (signal runs)"
+        return "train"
     if prof["profile"] in TEST_PROFILES:
         return "TEST unseen cycle " + prof["profile"]
     if prof["Tamb"] in TEST_TEMPS:
@@ -147,6 +203,9 @@ def feature_block(names, w, batI_avg):
 
 def windows(prof, table, run, group):
     w = G.make_windows(prof, H=H, stride=STRIDE)
+    if NMPC_CABINT:                                      # NEW: start the cabin interior at the cabin air, as the NMPC
+        w["x0"] = w["x0"].clone()
+        w["x0"][:, 7] = w["x0"][:, 8]
     k0 = w["k0"].numpy()
     bi = prof["batI"].numpy()
     w["batI_avg"] = torch.as_tensor([np.nanmean(bi[max(0, k - BATI_AVG_S + 1):k + 1]) for k in k0], dtype=G.DT)
@@ -268,8 +327,21 @@ def horizon_rmse_batched(w, gamma, bs=2048):
 def main():
     torch.manual_seed(SEED); np.random.seed(SEED)
     os.makedirs(OUT, exist_ok=True)
-    print("Loading our runs ...", flush=True)
-    profs = load_all_ours()
+    # ORIG print("Loading our runs ...", flush=True)
+    # ORIG profs = load_all_ours()
+    if RULE_DATA == "abdirahman":                        # NEW: ONLY our step runs + Abdirahman's 18 rule-based runs
+        print("Loading our step-signal runs (not our rule-based runs) ...", flush=True)
+        profs = load_all_ours(pattern="tuning_data_*_SIG*.mat")
+        print("Loading Abdirahman's rule-based runs ...", flush=True)
+        profs.update(load_all_ours(CONV_ABD, CACHE_ABD, "put his data in Data\\abdirahman and run "
+                                   "python train_30s\\convert_abdirahman.py first"))
+    else:
+        print("Loading our runs ...", flush=True)
+        profs = load_all_ours()
+    n_sig = sum(p["profile"].startswith("SIG") for p in profs.values())          # NEW: show what is used
+    n_abd = sum(p["profile"].startswith("ABD_") for p in profs.values())
+    print(f"  runs: {n_abd} Abdirahman rule-based, {n_sig} step-signal, "
+          f"{len(profs) - n_abd - n_sig} our rule-based", flush=True)
     table = G.TableGamma(TABLE_FILE)
     print("Cutting 30-s windows ...", flush=True)
     ws = [windows(p, table, name, group_of(p)) for name, p in profs.items()]
@@ -337,13 +409,22 @@ def main():
         except Exception as e:                                   # noqa: BLE001
             print(f"  (skipped {os.path.basename(f)}: {e})")
     # ORIG choices["NEW: 30-s training"] = (g_new, 0.0)
-    choices["NEW: 30-s, all 11 from NN" if ALL_FROM_NN else "NEW: 30-s training"] = (g_new, 0.0)
+    # ORIG choices["NEW: 30-s, all 11 from NN" if ALL_FROM_NN else "NEW: 30-s training"] = (g_new, 0.0)
+    # ORIG choices[("NEW: 30-s, all 11 from NN" if ALL_FROM_NN else "NEW: 30-s training")
+    # ORIG         + (", ABD data" if RULE_DATA == "abdirahman" else "")] = (g_new, 0.0)
+    new_label = (("NEW: 30-s, all 11 from NN" if not TABLE_PARAMS else f"NEW: 30-s, {len(NET_PARAMS)} from NN")
+                 if ALL_FROM_NN else "NEW: 30-s training") + (", ABD data" if RULE_DATA == "abdirahman" else "")
+    choices[new_label] = (g_new, 0.0)                                           # NEW (7 Dec): label with 8 from NN
     # ORIG names = ["motT", "invT", "batT", "p_in", "p_out", "cabIntT", "cabAirT"]
     # ORIG sidx = [0, 1, 4, 5, 6, 7, 8]
     names = ["motT", "invT", "dcdcT", "batT", "p_in", "p_out", "cabIntT", "cabAirT"]
     sidx = [0, 1, 2, 4, 5, 6, 7, 8]
     L = [f"30-s prediction error (RMSE over all windows and steps; K, bar), {H}-s windows every {STRIDE} s.",
-         "This is the error the NMPC sees: start at the measured state, Simscape's inputs for 30 s.", ""]
+         "This is the error the NMPC sees: start at the measured state, Simscape's inputs for 30 s."]
+    if NMPC_CABINT:                                      # NEW
+        L += ["Cabin interior starts at the cabin air temperature, as in the NMPC; its column is not a model "
+              "error (the NMPC never measures it)."]
+    L += [""]
     for g in sorted(set(grp), key=lambda s: (s != "train", s)):
         m = grp == g
         Wg = sub(W, np.where(m)[0])
@@ -354,12 +435,32 @@ def main():
             o = ood if np.isscalar(ood) else 0.0
             L.append(f"{c:34s}" + "".join(f"{e[i].item():9.3f}" for i in sidx) + f"  {100 * o:4.0f}%")
         L.append("")
+    if not NMPC_CABINT:          # NEW (7 Dec): the same windows started as the NMPC feeds the model (walls = cabin air)
+        Wn = dict(W); Wn["x0"] = W["x0"].clone(); Wn["x0"][:, 7] = W["x0"][:, 8]
+        tab_n = table(Wn["Tamb"].numpy(), Wn["x0"].numpy())                 # the table looks p1 up by this state too
+        with torch.no_grad():
+            g_new_n = gamma_from(net(feature_block(FEATURES, Wn, Wn["batI_avg"])), tab_n)
+        L += ["Same windows, but started as the NMPC feeds the model in closed loop: cabin interior = cabin air.",
+              "(Not trained on. Shows how table and network behave inside the NMPC; cabIntT column not meaningful.)", ""]
+        for g in sorted(set(grp), key=lambda s: (s != "train", s)):
+            idx = np.where(grp == g)[0]
+            Wg = sub(Wn, idx)
+            L.append(f"== {g}, cabin interior = cabin air  ({len(idx)} windows)")
+            L.append(f"{'':34s}" + "".join(f"{n:>9s}" for n in names))
+            for c, gam in (("lookup table", tab_n), (new_label, g_new_n)):
+                e = horizon_rmse_batched(Wg, gam[torch.as_tensor(idx)])
+                L.append(f"{c:34s}" + "".join(f"{e[i].item():9.3f}" for i in sidx))
+            L.append("")
     T = W["Tamb"].numpy(); cab = W["x0"][:, 8].numpy() - C2K
     for T_ in (-7, -10):
         m = (T == T_) & (cab >= 19) & (cab <= 23)
         if m.any():
             L.append(f"p2 at {T_} degC with cabin 19..23 degC: new network {np.median(g_new[m, 1].numpy()):.2f}, "
                      f"lookup table {np.median(W['tab'][m, 1].numpy()):.2f}")
+    m7 = T == -7                                         # NEW (7 Dec): every parameter, to spot odd values early
+    if m7.any():
+        L.append("median at -7 degC, new network / lookup table: " + "  ".join(
+            f"p{i + 1} {np.median(g_new[m7, i].numpy()):.2f}/{np.median(W['tab'][m7, i].numpy()):.2f}" for i in range(11)))
     txt = "\n".join(L)
     print("\n" + txt)
     with open(OUT / "results_30s.txt", "w", encoding="utf-8") as fh:

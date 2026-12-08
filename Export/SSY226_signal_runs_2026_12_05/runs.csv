@@ -1,0 +1,10 @@
+file,T_amb_C,seed,profile,duration_s,compN_min_rpm,compN_max_rpm,blower_min_kgs,blower_max_kgs,pout_min_bar,pout_max_bar,raw_source
+tuning_data_m10_SIG1_DriveCycle.mat,-10,1,SIG1_DriveCycle,3600,512,2500,0.061,0.178,9.5,38.3,run_2026_11_29_13_59_45/simlog_nmpc_T10.mat
+tuning_data_m10_SIG2_DriveCycle.mat,-10,2,SIG2_DriveCycle,3600,501,2222,0.063,0.182,9.1,37.7,run_2026_11_29_17_52_11/simlog_nmpc_T10.mat
+tuning_data_m15_SIG1_DriveCycle.mat,-15,1,SIG1_DriveCycle,3600,512,2500,0.062,0.182,7.2,34.2,run_2026_11_29_15_19_56/simlog_nmpc_T15.mat
+tuning_data_m15_SIG2_DriveCycle.mat,-15,2,SIG2_DriveCycle,3600,501,2222,0.064,0.187,6.9,29.7,run_2026_11_29_18_15_45/simlog_nmpc_T15.mat
+tuning_data_m5_SIG1_DriveCycle.mat,-5,1,SIG1_DriveCycle,3600,512,2494,0.059,0.176,17.4,53.3,run_2026_11_29_14_54_35/simlog_nmpc_T5.mat
+tuning_data_m5_SIG2_DriveCycle.mat,-5,2,SIG2_DriveCycle,3600,501,2222,0.062,0.179,10.3,35.7,run_2026_11_29_16_15_32/simlog_nmpc_T5.mat
+tuning_data_m7_SIG1_DriveCycle.mat,-7,1,SIG1_DriveCycle,3600,512,2500,0.060,0.177,10.9,38.9,run_2026_11_29_13_41_25/simlog_nmpc_T7.mat
+tuning_data_m7_SIG2_DriveCycle.mat,-7,2,SIG2_DriveCycle,3600,501,2222,0.062,0.180,9.7,34.8,run_2026_11_29_17_04_24/simlog_nmpc_T7.mat
+tuning_data_m7_SIG3_DriveCycle.mat,-7,3,SIG3_DriveCycle,3600,573,2480,0.069,0.180,11.0,38.7,run_2026_11_29_18_32_25/simlog_nmpc_T7.mat

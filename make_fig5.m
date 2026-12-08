@@ -25,7 +25,9 @@ cols = [0.61 0.11 0.19;    % first run (rule-based in the paper): dark red, dash
         0.00 0.45 0.74;    % blue
         0.85 0.33 0.10;    % orange
         0.47 0.67 0.19;    % green
-        0.49 0.18 0.56];   % purple
+        0.49 0.18 0.56;    % purple
+        0.00 0.00 0.00;    % NEW: 6th run black (was: dark red again, same as rule-based)
+        0.30 0.75 0.93];   % NEW: 7th run light blue
 
 fig = figure('Color', 'w', 'Position', [100 100 1150 430]);
 ax1 = subplot(1, 2, 1); hold(ax1, 'on');

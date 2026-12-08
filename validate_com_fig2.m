@@ -366,7 +366,11 @@ save_fig(fig, outDir, sprintf('components_T%d', abs(T)));
 end
 
 function s = mode_label(m)
-if strcmpi(m, 'interp'), s = 'interp.'; else, s = ['NN-' m]; end
+% ORIG if strcmpi(m, 'interp'), s = 'interp.'; else, s = ['NN-' m]; end
+names = {'interp', 'interp.'; 'george', 'NN 21 °C sel.'; 'george_30s', 'NN 30 s cabin'; ...       % NEW: readable
+         'george_30s_all', 'NN 30 s all 11'; 'george_30s_all_abd', 'NN 30 s all 11 ABD'};      % legend names
+k = find(strcmpi(m, names(:, 1)), 1);
+if ~isempty(k), s = names{k, 2}; else, s = ['NN-' strrep(m, '_', '\_')]; end   % NEW: '_' would be a subscript
 end
 
 function s = curve_label(Rt, m)

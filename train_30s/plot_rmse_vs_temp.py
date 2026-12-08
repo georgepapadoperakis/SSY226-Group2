@@ -9,6 +9,7 @@ RMSE over all windows and steps of all runs at that temperature. Lines:
     nn_george.mat           -> our one-step network with the 21 degC selection (SCHED_MODE = 'george')
     nn_george_30s.mat       -> our 30-s trained network, cabin only (SCHED_MODE = 'george_30s')
     nn_george_30s_all.mat   -> our 30-s trained network, all 11 parameters (SCHED_MODE = 'george_30s_all')
+    nn_george_30s_all_abd.mat -> the same, trained on Abdirahman's 18 rule runs + our step runs (our rule runs = test)
 Open marker = -7 degC, the temperature that was never used for training (both networks).
 
 Two figures: one over the rule-based runs, one over the signal runs (NMPC-like inputs).
@@ -39,7 +40,8 @@ except ImportError:
 # ------------------------------------------------------------------ settings
 DEFAULT_NETS = [("george", "NN, one-step labels (21 °C selection)"),
                 ("george_30s", "NN, 30-s training (cabin p1, p2, p8)"),
-                ("george_30s_all", "NN, 30-s training (all 11 parameters)")]
+                ("george_30s_all", "NN, 30-s training (all 11 parameters)"),
+                ("george_30s_all_abd", "NN, 30-s, all 11, Abdirahman's rule data + step runs")]
 TEST_TEMPS = T30.TEST_TEMPS                           # open marker (never used in training)
 # panel: (state index in the model, caption, unit)  -- same order as the group's figure
 PANELS = [(8, "(a) Cabin air temperature $T_\\mathrm{cair}$.", "K"),

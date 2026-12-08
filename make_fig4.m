@@ -1,10 +1,12 @@
-function make_fig4(T_amb, runDirs, labels)
+function make_fig4(T_amb, runDirs, labels, profile)
 %MAKE_FIG4  Paper-style Figure 4 (state trajectories) + Table 2 (energy) from closed-loop runs.
 %
 %   make_fig4(-7, {'Results\run_2026_11_17_09_32_31', ...      % rule-based
 %                  'Results\run_2026_11_24_17_55_41', ...      % NMPC, original parameters
 %                  'Results\run_2026_11_24_20_46_14'}, ...     % NMPC, network parameters
 %             {'Rule-based', 'NMPC (original param.)', 'NMPC (NN param.)'})
+%
+%   make_fig4(-20, {...}, {...}, 'US06')   % another speed profile (file simlog_*_T20_US06.mat)
 %
 %   Each run folder must contain simlog_<ctrl>_T<|T|>.mat (saved by RunThermalComparison[_EXTENDED]).
 %   If the folder also has comparison_results.mat, the energy per component is taken from it.
@@ -15,11 +17,13 @@ function make_fig4(T_amb, runDirs, labels)
 %     table2_T7.txt        energy per component, total, saving vs the first run,
 %                          cabin-air RMSE vs 21 degC, time to reach 20 degC
 
+if nargin < 4 || isempty(profile) || strcmp(profile, 'DriveCycle'), profile = ''; end   % '' = WLTC
+if isempty(profile), sfx = ''; else, sfx = ['_' profile]; end
 SETPOINT_C = 21;          % cabin comfort setpoint
 BAT_LO_C   = 15;          % preferred battery lower bound (xpref_lo in the NMPC)
 
 root = fileparts(mfilename('fullpath'));
-outDir = fullfile(root, 'Results', sprintf('fig4_T%d_%s', abs(T_amb), datestr(now, 'yyyy_mm_dd_HH_MM')));
+outDir = fullfile(root, 'Results', sprintf('fig4_T%d%s_%s', abs(T_amb), sfx, datestr(now, 'yyyy_mm_dd_HH_MM')));
 if ~exist(outDir, 'dir'), mkdir(outDir); end
 
 n = numel(runDirs);
@@ -27,8 +31,8 @@ R = cell(1, n);
 for i = 1:n
     d = runDirs{i};
     if ~isfolder(d), d = fullfile(root, d); end
-    f = dir(fullfile(d, sprintf('simlog_*_T%d.mat', abs(T_amb))));
-    if isempty(f), error('make_fig4:noSimlog', 'No simlog_*_T%d.mat in %s', abs(T_amb), d); end
+    f = dir(fullfile(d, sprintf('simlog_*_T%d%s.mat', abs(T_amb), sfx)));
+    if isempty(f), error('make_fig4:noSimlog', 'No simlog_*_T%d%s.mat in %s', abs(T_amb), sfx, d); end
     fprintf('[%d/%d] %s: %s\n', i, n, labels{i}, fullfile(d, f(1).name));
     S = load(fullfile(d, f(1).name), 'simlog');
     R{i} = extract(S.simlog);
@@ -36,7 +40,9 @@ for i = 1:n
 end
 
 % ---------------------------------------------------------------- Figure 4
-cols = [0.40 0.40 0.40; 0.00 0.45 0.74; 0.85 0.33 0.10; 0.47 0.67 0.19; 0.49 0.18 0.56];
+% ORIG cols = [0.40 0.40 0.40; 0.00 0.45 0.74; 0.85 0.33 0.10; 0.47 0.67 0.19; 0.49 0.18 0.56];
+cols = [0.40 0.40 0.40; 0.00 0.45 0.74; 0.85 0.33 0.10; 0.47 0.67 0.19; 0.49 0.18 0.56; ...
+        0.00 0.00 0.00; 0.30 0.75 0.93];   % NEW: 6th run black, 7th light blue (was: repeated purple)
 panels = {'cab', 'Cabin air temperature', 'T_{cair} (°C)';
           'bat', 'Battery temperature',   'T_b (°C)';
           'mot', 'Motor temperature',     'T_{mot} (°C)';
@@ -61,16 +67,19 @@ for p = 1:size(panels, 1)
     xlabel(ax, 'Time (s)'); ylabel(ax, panels{p, 3}); xlim(ax, [0 max(R{1}.t)]);
     if p == 1, legend(ax, 'Location', 'southeast'); end
 end
-title(tl, sprintf('State trajectories at %d °C', T_amb));
-base = fullfile(outDir, sprintf('fig4_T%d', abs(T_amb)));
+if isempty(profile), cyc = 'WLTC'; else, cyc = profile; end
+title(tl, sprintf('State trajectories at %d °C, %s', T_amb, cyc));
+base = fullfile(outDir, sprintf('fig4_T%d%s', abs(T_amb), sfx));
 savefig(fig, [base '.fig']);
 exportgraphics(fig, [base '.png'], 'Resolution', 200);
 
 % ---------------------------------------------------------------- Table 2
 names = {'Compressor', 'Heater', 'Blower', 'Pumps', 'Fan', 'TOTAL'};
 L = {};
-L{end+1} = sprintf('Closed-loop results at %d degC (WLTC). Energy in Wh.', T_amb);
-L{end+1} = sprintf('%-28s %9s %9s %9s %9s %9s %10s %10s %11s %11s', 'Controller', names{:}, ...
+L{end+1} = sprintf('Closed-loop results at %d degC (%s). Energy in Wh.', T_amb, cyc);
+w = max([28, cellfun(@numel, labels(1:n))]);                       % NEW: column fits the longest label
+% ORIG L{end+1} = sprintf('%-28s %9s %9s %9s %9s %9s %10s %10s %11s %11s', 'Controller', names{:}, ...
+L{end+1} = sprintf(['%-' num2str(w) 's %9s %9s %9s %9s %9s %10s %10s %11s %11s'], 'Controller', names{:}, ...
                    'saving', 'cab RMSE', 't to 20C');
 E1 = R{1}.E(end);
 for i = 1:n
@@ -79,7 +88,8 @@ for i = 1:n
     rmse_all = sqrt(mean((cab - SETPOINT_C).^2, 'omitnan'));
     k20 = find(cab >= SETPOINT_C - 1, 1);
     if isempty(k20), t20 = NaN; else, t20 = t(k20); end
-    L{end+1} = sprintf('%-28s %9.0f %9.0f %9.0f %9.0f %9.0f %10.0f %9.1f%% %9.2f C %9.0f s', labels{i}, E, ...
+    % ORIG L{end+1} = sprintf('%-28s %9.0f %9.0f %9.0f %9.0f %9.0f %10.0f %9.1f%% %9.2f C %9.0f s', labels{i}, E, ...
+    L{end+1} = sprintf(['%-' num2str(w) 's %9.0f %9.0f %9.0f %9.0f %9.0f %10.0f %9.1f%% %9.2f C %9.0f s'], labels{i}, E, ...
                        100 * (E1 - E(end)) / E1, rmse_all, t20); %#ok<AGROW>
 end
 L{end+1} = '';
@@ -89,7 +99,7 @@ L{end+1} = 't to 20C = first time the cabin air reaches 20 degC';
 L{end+1} = 'Paper, Table 2: rule-based 2280/2570/3020 Wh, NMPC 1820/1900/2180 Wh at -5/-7/-10 degC';
 txt = strjoin(L, newline);
 fprintf('\n%s\n', txt);
-fid = fopen(fullfile(outDir, sprintf('table2_T%d.txt', abs(T_amb))), 'w'); fprintf(fid, '%s\n', txt); fclose(fid);
+fid = fopen(fullfile(outDir, sprintf('table2_T%d%s.txt', abs(T_amb), sfx)), 'w'); fprintf(fid, '%s\n', txt); fclose(fid);
 fprintf('\nSaved in %s\n', outDir);
 end
 
