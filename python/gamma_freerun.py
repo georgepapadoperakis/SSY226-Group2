@@ -166,8 +166,12 @@ def load_gamma11(path=MODELS / "gamma11_original_com.pt"):
 def load_gamma15(path=MODELS / "gamma15_fixed_com.pt"):
     """15-γ network for the FIXED COM. Returns (net, norm); call com_torch.set_fixes(True, **K_CAL) before using it."""
     d = torch.load(path, weights_only=False)
-    net = GammaNet15(GammaNet12(GammaNet())); net.load_state_dict(d["state"]); net.eval()
-    return net, (lambda z, mu=d["mu"], sd=d["sd"]: (z - mu) / sd)
+    idx = d.get("feat_idx")                     # reduced input set (F17 for nn15sw); None = all 25 features
+    net = GammaNet15(GammaNet12(GammaNet(n_in=N_FEATURES if idx is None else len(idx))))
+    net.load_state_dict(d["state"]); net.eval()
+    if idx is None:
+        return net, (lambda z, mu=d["mu"], sd=d["sd"]: (z - mu) / sd)
+    return net, (lambda z, mu=d["mu"], sd=d["sd"], idx=list(idx): (z[:, idx] - mu) / sd)
 
 
 @torch.no_grad()

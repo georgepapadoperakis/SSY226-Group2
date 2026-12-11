@@ -55,6 +55,9 @@ function z = features(net, x, Tamb_C, Uplan, motQ, invQ, batI)
     um = mean(Uplan, 2) ./ us;                         % mean over the 30-s preview
     q  = [motQ; invQ; batI] ./ net.q_scale(:);
     z = [Tamb_C/20; temps; x(4); x(6:7)/1e6; u0; um; q];
+    if isfield(net, 'feat_idx')                        % reduced input set (nn15sw: 17 of the 25, python gamma_net.F17)
+        z = z(round(net.feat_idx(:)));
+    end
 end
 
 function g = forward(net, z)

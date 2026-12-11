@@ -1274,7 +1274,7 @@ function cmp = pwrEstimation(mdlInput, estimatedParams, controlOut, cmp)
     cmp.pwrEst.out.pwrBlowElec    = blowerPwr;
     cmp.pwrEst.out.pwrPumpMotElec = motPump_pwrEst;
     cmp.pwrEst.out.pwrPumpBatElec = batpump_pwrEst;
-    % HEATER_PWR_WEIGHT (init_nmpc, model 'nn15v2' = 10; default 1): weight of the heater in the model's power estimate
+    % HEATER_PWR_WEIGHT (init_nmpc; 1 = unchanged): weight of the heater in the model's power estimate
     % pwrTem, the energy term the NMPC minimises. > 1 makes heater energy count more in the prediction.
     kHeater = 1;
     try, kHeater = double(evalin('base', 'HEATER_PWR_WEIGHT')); catch, end

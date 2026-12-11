@@ -1,0 +1,23 @@
+
+1. Open loop, 30-s RMSE, rule-based WLTC (never in training) (K, bar)
+                T_cair  T_cint     T_b   T_mot   T_inv  T_dcdc    p_in   p_out
+-1 C             0.022   0.013   0.008   0.022   0.051   0.133   0.025    0.13
+-3 C             0.025   0.014   0.011   0.022   0.054   0.141   0.020    0.13
+-8 C             0.137   0.017   0.012   0.024   0.057   0.228   0.038    0.44
+-11 C            0.136   0.019   0.013   0.026   0.060   0.240   0.035    0.33
+pooled           0.098   0.016   0.011   0.024   0.056   0.192   0.030    0.29
+
+2. Closed loop, 30-s RMSE on the NMPC's own runs (WLTC) (K, bar)
+                T_cair  T_cint     T_b   T_mot   T_inv  T_dcdc    p_in   p_out
+-6 C             0.590   0.062   0.070   0.134   0.360   1.651   0.084    0.77
+-8 C             0.529   0.053   0.072   0.161   0.462   1.867   0.075    0.78
+-11 C            0.393   0.051   0.085   0.218   0.606   1.804   0.078    0.63
+-13 C            0.420   0.048   0.098   0.261   0.775   1.818   0.070    0.58
+pooled           0.490   0.054   0.082   0.200   0.572   1.787   0.077    0.70
+
+3. Cabin-air tracking of the NMPC runs (setpoint 21 C)
+               t to 21 C [s]  mean 10-60 min  RMSE 10-60 min  max overshoot
+-6 C                     851         20.78 C          0.50 K         0.81 K
+-8 C                    3015         18.62 C          3.20 K         0.48 K
+-11 C                  never         17.42 C          3.85 K         0.00 K
+-13 C                  never         16.67 C          4.51 K         0.00 K

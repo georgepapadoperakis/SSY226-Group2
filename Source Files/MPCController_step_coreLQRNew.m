@@ -48,7 +48,7 @@ if isempty(built)
         fprintf('[coreLQR] Original COM, gamma from the interpolation table (prepParaVec)\n');
     end
     idx_cmdPS = get_idx_cmdPS(Uord);
-    % COM_PLANT_PARALLEL (init_nmpc.m, model 'nn15v2'): the HFM coolant loops run in parallel whenever the
+    % COM_PLANT_PARALLEL (init_nmpc.m): the HFM coolant loops run in parallel whenever the
     % NMPC is in the loop (the .slx serial/parallel switch passes its unconnected NMPC input = 0), so the prediction
     % model gets cmdParallelSerial = 0. Cost and constraints are unchanged: the pump coupling stays on as before.
     plantParallel = false;

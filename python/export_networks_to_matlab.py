@@ -1,12 +1,11 @@
 """
-Export the two trained γ networks to .mat files for MATLAB (Source Files/gamma_network.m reads them).
+Export the trained gamma network nn15sw to a .mat file for MATLAB (Source Files/gamma_network.m reads it).
 
-    models/gamma11_original_com.pt  ->  models/gamma11_original_com.mat   (used when COM_MODEL = 'nn11')
-    models/gamma15_fixed_com.pt     ->  models/gamma15_fixed_com.mat      (used when COM_MODEL = 'nn15')
+    models/nn15sw/gamma15_fixed_com.pt  ->  models/nn15sw/gamma15_fixed_com.mat
 
-Each .mat also holds test cases (inputs + the γ PyTorch gives for them): in MATLAB, `gamma_network()` without
+The .mat also holds test cases (inputs + the gamma PyTorch gives for them): in MATLAB, `gamma_network()` without
 arguments recomputes them and prints PASS when MATLAB and PyTorch agree (to about 1e-15).
-Run from the python folder after retraining:   python export_networks_to_matlab.py
+train_nn15sw.py calls export() itself; run this file only to re-export an existing .pt:   python export_networks_to_matlab.py
 """
 import numpy as np
 import scipy.io as sio
@@ -18,7 +17,7 @@ Q_SCALE = np.array([4300, 240, 175.0])
 
 
 def test_windows(n_per_run=25, seed=0):
-    """Deterministic sample of 30-s windows from the 8 test runs (+ start-up windows): inputs for the self-test."""
+    """Deterministic sample of 30-s windows from the 4 unseen test runs (+ start-up windows): inputs for the self-test."""
     PB = load_profiles(TEST_KEYS)
     rng = np.random.default_rng(seed)
     ws = []
@@ -29,9 +28,11 @@ def test_windows(n_per_run=25, seed=0):
     return cat_windows(ws)
 
 
-def export(net, mu, sd, path, W):
+def export(net, mu, sd, path, W, feat_idx=None):
     sdict = {k: v.detach().double().numpy() for k, v in net.state_dict().items()}
     z = features(W)
+    if feat_idx is not None:                                # reduced input set (gamma_network.m selects feat_idx)
+        z = z[:, list(feat_idx)]
     with torch.no_grad():
         g = net((z - mu) / sd).double().numpy()
     base = net if isinstance(net, GammaNet) else net.net12.base
@@ -43,6 +44,8 @@ def export(net, mu, sd, path, W):
                test_Tamb=W["Tamb"].numpy(), test_x=W["x0"].numpy(), test_Uplan=W["u"].numpy(),
                test_motQ=W["est"]["motQmeas"][:, 0].numpy(), test_invQ=W["est"]["invQmeas"][:, 0].numpy(),
                test_batI=W["est"]["batImeas"][:, 0].numpy(), test_features=z.numpy(), test_gamma=g)
+    if feat_idx is not None:
+        out["feat_idx"] = np.asarray(feat_idx, float) + 1       # 1-based for MATLAB
     if not isinstance(net, GammaNet):                       # 15-γ network: γ12 head and γ13..γ15 head
         out.update(W12=sdict["net12.head12.weight"], b12=sdict["net12.head12.bias"], g12_max=GammaNet12.G12_MAX,
                    Wh=sdict["head.weight"], bh=sdict["head.bias"])
@@ -57,11 +60,6 @@ def pre(net):
 
 
 if __name__ == "__main__":
-    W = test_windows()
-    for loader, name in ((load_gamma11, "gamma11_original_com"), (load_gamma15, "gamma15_fixed_com")):
-        if not (MODELS / f"{name}.pt").exists():            # e.g. models/parallel/ has only the 15-γ network
-            print(f"skipped {MODELS / f'{name}.pt'} (not there)")
-            continue
-        d = torch.load(MODELS / f"{name}.pt", weights_only=False)
-        net, _ = loader()
-        export(net, d["mu"], d["sd"], MODELS / f"{name}.mat", W)
+    d = torch.load(MODELS / "gamma15_fixed_com.pt", weights_only=False)
+    net, _ = load_gamma15()
+    export(net, d["mu"], d["sd"], MODELS / "gamma15_fixed_com.mat", test_windows(), d.get("feat_idx"))

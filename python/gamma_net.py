@@ -9,6 +9,9 @@ Set up exactly like the NMPC uses the COM:
   - inputs u and heat loads vary over the window (the NMPC knows them as decisions / preview),
   - RK4 with Ts = 1 s.
 
+This copy is cut down to the model nn15sw: GAMMA_DATA, GAMMA_STATE_W and GAMMA_MODEL_SUBDIR default to the nn15sw settings
+(27 training runs, cabin air x4 / cabin interior x2 in the loss, models/nn15sw/).
+
 Main pieces
   load_profiles(keys)      the committed rule-based runs from data_cache/ (no MATLAB data needed)
   load_all_profiles(...)   rebuild data_cache/ from Data/ and Results/ (MATLAB exports), or read it
@@ -55,7 +58,7 @@ TEST_KEYS = ["UDDS_0", "UDDS_7", "UDDS_12", "UDDS_20", "UDDS_25", 7, "NEDC_12", 
 # operating points the NMPC actually uses (low pump speeds, continuous heater, high blower flow).
 # Key "C<MODEL>_<|Tamb|>", e.g. "CNN15_15" = NMPC with nn15 at -15 °C; cache file data_cache/CNN15_minus15C.pt.
 # -10 °C is the final test temperature and never used for training.
-CL_MODELS = ("table", "nn11", "nn15", "nn15c", "nn15p", "nn15pc", "nn15cp", "nn15pwh", "nn15v1", "nn15v2", "nn15v3")
+CL_MODELS = ("nn15sw",)
 cl_key = lambda model, T: f"C{model.upper()}_{abs(int(T))}"
 CL_TRAIN_KEYS = [cl_key(m, T) for m in CL_MODELS for T in (0, 5, 7, 12, 15, 20, 25, 30)]
 CL_TEST_KEYS = [cl_key(m, 10) for m in CL_MODELS]
@@ -82,13 +85,13 @@ EX_TRAIN_KEYS = [k for k in EX_TRAIN_KEYS if _have_cache(k)]
 SIG_KEYS = sorted(f"{p.name.split('_')[0]}_{int(p.name.split('minus')[1][:-4])}" for p in DATA_CACHE.glob("GSIG*_minus*C.pt"))
 # GAMMA_DATA = "rule+sig": our rule-based runs (re-recorded on the 25 Nov plant) + Giorgos's step runs (GAMMA_SIG_REPEAT = n).
 #   Test: WLTC rule-based runs at -1, -3, -8, -11 °C on the same plant (never in training).
-DATA_MODE = os.environ.get("GAMMA_DATA", "rule").strip().lower()
+DATA_MODE = os.environ.get("GAMMA_DATA", "rule+sig").strip().lower()
 if DATA_MODE not in ("rule", "rule+closedloop", "rule+closedloop+excite", "rule+sig"):
     raise ValueError(f"GAMMA_DATA must be 'rule', 'rule+closedloop', 'rule+closedloop+excite' or 'rule+sig', not {DATA_MODE!r}")
 if DATA_MODE == "rule+sig":
     TRAIN_KEYS = TRAIN_KEYS + SIG_KEYS * max(1, int(os.environ.get("GAMMA_SIG_REPEAT", "1")))
     TEST_KEYS = [1, 3, 8, 11]
-    _SUB = os.environ.get("GAMMA_MODEL_SUBDIR", "nn15g").strip() or "nn15g"
+    _SUB = os.environ.get("GAMMA_MODEL_SUBDIR", "nn15sw").strip() or "nn15sw"
     MODELS, RESULTS_PY = HERE / "models" / _SUB, HERE / "results" / _SUB
     (MODELS / "history").mkdir(parents=True, exist_ok=True)
     RESULTS_PY.mkdir(parents=True, exist_ok=True)
@@ -139,7 +142,13 @@ def load_profiles(keys):
     return PB
 
 
-def build_closedloop_cache(results_dir=None, verbose=True):
+def _ran_parallel(path):
+    """True if the HFM coolant loops ran parallel in this run (motor and battery coolant flows differ)."""
+    d = sio.loadmat(path, squeeze_me=True, struct_as_record=False)["trainingData"]
+    return bool(np.abs(np.asarray(d.motClntMf_kgs, float) - np.asarray(d.batClntMf_kgs, float)).max() > 1e-3)
+
+
+def build_closedloop_cache(results_dir=None, verbose=True, models=None):
     """Preprocess the NMPC runs on WLTCHW (Results/run_*_WLTCHW_nmpc-<model>/training_data_nmpc_T<T>_WLTCHW.mat) into
     data_cache/C<MODEL>_minus<T>C.pt. Newest run per key; a cache file is rebuilt when its .mat file is newer.
     Returns the keys found."""
@@ -147,25 +156,30 @@ def build_closedloop_cache(results_dir=None, verbose=True):
     results_dir = Path(results_dir) if results_dir else HERE.parent / "Results"
     found = {}
     for path in glob.glob(str(results_dir / "run_*_WLTCHW_nmpc-*" / "training_data_nmpc_T*_WLTCHW.mat")):
-        m_run = re.search(r"_nmpc-(table|nn11|nn15|nn15c|nn15p|nn15pc|nn15cp|nn15pwh|nn15v1|nn15v2|nn15v3)$", os.path.basename(os.path.dirname(path)))
+        m_run = re.search(r"_nmpc-(nn15sw)$", os.path.basename(os.path.dirname(path)))
         m = re.fullmatch(r"training_data_nmpc_T(\d+)_WLTCHW\.mat", os.path.basename(path))
         if not (m_run and m):
+            continue
+        if models is not None and m_run.group(1) not in models:      # only these models' runs
             continue
         key = cl_key(m_run.group(1), int(m.group(1)))
         if key not in found or os.path.getmtime(path) > os.path.getmtime(found[key]):
             found[key] = path
     for key, path in sorted(found.items()):
         cache = cache_file(key)
+        par = _ran_parallel(path)
         if cache.exists() and cache.stat().st_mtime >= os.path.getmtime(path) and \
-                torch.load(cache, weights_only=False).get("plant_parallel", False):
+                torch.load(cache, weights_only=False).get("plant_parallel", False) == par:
             continue
         t0 = time.time()
         prof = load_new_profile(path)
-        # With the NMPC in the loop the HFM coolant loops run PARALLEL: in the .slx the serial/parallel switch passes
-        # its (unconnected = 0) NMPC input. supervisor_commands() reproduces the rule-based logic (serial in heating),
-        # so overwrite the valve command with what the plant really did.
-        prof["ctrl"]["cmdParallelSerial"] = torch.zeros_like(prof["ctrl"]["cmdParallelSerial"])
-        prof["plant_parallel"] = True
+        # Old plant (before 25 Nov): with the NMPC in the loop the HFM coolant loops ran PARALLEL (the .slx
+        # serial/parallel switch passed its unconnected NMPC input = 0), so the valve command is overwritten with what
+        # the plant really did. 25 Nov plant (branch abdirxgeorgos): the NMPC block sets the valve and the loops run
+        # serial in heat-pump mode. Detected from the data: parallel loops = different motor / battery coolant flows.
+        if par:
+            prof["ctrl"]["cmdParallelSerial"] = torch.zeros_like(prof["ctrl"]["cmdParallelSerial"])
+        prof["plant_parallel"] = par
         torch.save(prof, cache)
         if verbose:
             print(f"  closed-loop run {key}: {os.path.relpath(path, results_dir)} -> {cache.name} ({time.time() - t0:.0f} s)",
@@ -460,7 +474,7 @@ def horizon_rmse(pred, true):
 
 # GAMMA_STATE_W = "8:4,7:2": extra loss weight per state index (0 motT .. 4 batT, 7 cabIntT, 8 cabAirT); default 1.
 STATE_W = torch.ones(9, dtype=torch.float64)
-for _tok in os.environ.get("GAMMA_STATE_W", "").replace(" ", "").split(","):
+for _tok in os.environ.get("GAMMA_STATE_W", "8:4,7:2").replace(" ", "").split(","):
     if _tok:
         _i, _w = _tok.split(":"); STATE_W[int(_i)] = float(_w)
 
@@ -533,6 +547,10 @@ def features(win):
 
 
 N_FEATURES = 1 + 6 + 1 + 2 + 6 + 6 + 3
+# Reduced input set (nn15sw): 17 of the 25 columns of features(). Dropped: SoC (7), battery pump (13, equal
+# to the motor pump in every run: serial loop) and the six 30-s preview means (16-21). 0-based column indices.
+#   ambient | 6 temperatures | p_in, p_out | compressor, cabin air flow, pump, heater, fan (now) | motor Q, inverter Q, battery I
+F17 = [0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 14, 15, 22, 23, 24]
 
 
 class GammaNet(nn.Module):

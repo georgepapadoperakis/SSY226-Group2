@@ -4,6 +4,12 @@ function [estimatedParams] = estimateParameters(state, input, heatMeasured)
     % === Extract Inputs and Define Constants (with standardized names) ===
     compPinPa  = state(6);
     compPoutPa = state(7);
+    % Saturation properties exist only below R134a's critical pressure (40.59 bar). If the plant's high-side
+    % pressure goes above it (seen in a table NMPC run at -3 C: 41.6 bar), CoolProp stops the simulation, so the
+    % property evaluation uses at most 99 % of the critical pressure. No effect below 40.2 bar.
+    pCritRef   = 4059276;                        % [Pa] R134a, CoolProp
+    compPoutPa = min(compPoutPa, 0.99 * pCritRef);
+    compPinPa  = min(compPinPa,  0.99 * pCritRef);
     cabAirTinC = state(9);
     
  

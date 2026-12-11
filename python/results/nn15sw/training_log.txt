@@ -1,0 +1,96 @@
+[10/12/2026  9:09:06.54] started 
+[  0.0 min] training runs (27): [0, 5, 10, 15, 20, 30, 'NEDC_0', 'NEDC_5', 'NEDC_10', 'NEDC_15', 'NEDC_20', 'NEDC_30', 'US06_0', 'US06_5', 'US06_10', 'US06_15', 'US06_20', 'US06_30', 'GSIG1_10', 'GSIG1_15', 'GSIG1_5', 'GSIG1_7', 'GSIG2_10', 'GSIG2_15', 'GSIG2_5', 'GSIG2_7', 'GSIG3_7']
+[  0.0 min] test runs: [1, 3, 8, 11]; inputs: 17 of 25 [0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 14, 15, 22, 23, 24]; cabin weights [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 2.0, 4.0]
+[  0.0 min] low-power windows: 355 of 9920, loss weight 5.0
+[  0.0 min] 9920 windows of 30 s; loss scale [0.381, 0.6668, 0.8677, 0.0, 0.0853, 6572.4324, 300000.0, 0.0431, 0.6321]
+[  0.1 min]   iter     1  loss 1.4965  lr 3.0e-03
+[  0.5 min]   iter    50  loss 0.6941  lr 3.0e-03
+[  1.0 min]   iter   100  loss 0.4943  lr 3.0e-03
+[  1.5 min]   iter   150  loss 0.4640  lr 3.0e-03
+[  2.0 min]   iter   200  loss 0.4436  lr 3.0e-03
+[  2.5 min]   iter   250  loss 0.4261  lr 3.0e-03
+[  2.9 min]   iter   300  loss 0.4222  lr 3.0e-03
+[  3.4 min]   iter   350  loss 0.4005  lr 3.0e-03
+[  3.9 min]   iter   400  loss 0.3946  lr 3.0e-03
+[  4.4 min]   iter   450  loss 0.3830  lr 3.0e-03
+[  4.9 min]   iter   500  loss 0.3731  lr 3.0e-03
+[  5.4 min]   iter   550  loss 0.3737  lr 2.9e-03
+[  5.8 min]   iter   600  loss 0.3636  lr 2.9e-03
+[  6.3 min]   iter   650  loss 0.3505  lr 2.9e-03
+[  6.8 min]   iter   700  loss 0.3559  lr 2.9e-03
+[  7.3 min]   iter   750  loss 0.3553  lr 2.9e-03
+[  7.8 min]   iter   800  loss 0.3598  lr 2.9e-03
+[  8.2 min]   iter   850  loss 0.3538  lr 2.9e-03
+[  8.7 min]   iter   900  loss 0.3457  lr 2.9e-03
+[  9.2 min]   iter   950  loss 0.3343  lr 2.8e-03
+[  9.7 min]   iter  1000  loss 0.3422  lr 2.8e-03
+[ 10.2 min]   iter  1050  loss 0.3270  lr 2.8e-03
+[ 10.7 min]   iter  1100  loss 0.3375  lr 2.8e-03
+[ 11.2 min]   iter  1150  loss 0.3189  lr 2.8e-03
+[ 11.7 min]   iter  1200  loss 0.3290  lr 2.7e-03
+[ 12.1 min]   iter  1250  loss 0.3273  lr 2.7e-03
+[ 12.6 min]   iter  1300  loss 0.3150  lr 2.7e-03
+[ 13.1 min]   iter  1350  loss 0.3275  lr 2.7e-03
+[ 13.6 min]   iter  1400  loss 0.3324  lr 2.6e-03
+[ 14.1 min]   iter  1450  loss 0.3238  lr 2.6e-03
+[ 14.5 min]   iter  1500  loss 0.3226  lr 2.6e-03
+[ 15.0 min]   iter  1550  loss 0.2997  lr 2.6e-03
+[ 15.5 min]   iter  1600  loss 0.3226  lr 2.5e-03
+[ 16.0 min]   iter  1650  loss 0.3044  lr 2.5e-03
+[ 16.5 min]   iter  1700  loss 0.3157  lr 2.5e-03
+[ 16.9 min]   iter  1750  loss 0.3068  lr 2.5e-03
+[ 17.4 min]   iter  1800  loss 0.3248  lr 2.4e-03
+[ 17.9 min]   iter  1850  loss 0.3024  lr 2.4e-03
+[ 18.4 min]   iter  1900  loss 0.2998  lr 2.4e-03
+[ 18.9 min]   iter  1950  loss 0.3186  lr 2.3e-03
+[ 19.3 min]   iter  2000  loss 0.3004  lr 2.3e-03
+[ 19.8 min]   iter  2050  loss 0.2974  lr 2.3e-03
+[ 20.3 min]   iter  2100  loss 0.3146  lr 2.2e-03
+[ 20.8 min]   iter  2150  loss 0.3071  lr 2.2e-03
+[ 21.3 min]   iter  2200  loss 0.3054  lr 2.2e-03
+[ 21.7 min]   iter  2250  loss 0.2926  lr 2.1e-03
+[ 22.2 min]   iter  2300  loss 0.3056  lr 2.1e-03
+[ 22.7 min]   iter  2350  loss 0.2974  lr 2.1e-03
+[ 23.2 min]   iter  2400  loss 0.3041  lr 2.0e-03
+[ 23.7 min]   iter  2450  loss 0.2950  lr 2.0e-03
+[ 24.1 min]   iter  2500  loss 0.2902  lr 2.0e-03
+[ 24.6 min]   iter  2550  loss 0.2984  lr 1.9e-03
+[ 25.1 min]   iter  2600  loss 0.2817  lr 1.9e-03
+[ 25.6 min]   iter  2650  loss 0.3010  lr 1.9e-03
+[ 26.1 min]   iter  2700  loss 0.3000  lr 1.8e-03
+[ 26.6 min]   iter  2750  loss 0.2982  lr 1.8e-03
+[ 27.0 min]   iter  2800  loss 0.3045  lr 1.8e-03
+[ 27.5 min]   iter  2850  loss 0.2926  lr 1.7e-03
+[ 28.0 min]   iter  2900  loss 0.2863  lr 1.7e-03
+[ 28.5 min]   iter  2950  loss 0.2899  lr 1.6e-03
+[ 29.0 min]   iter  3000  loss 0.2883  lr 1.6e-03
+[ 29.4 min]   iter  3050  loss 0.2863  lr 1.6e-03
+[ 29.9 min]   iter  3100  loss 0.2863  lr 1.5e-03
+[ 30.4 min]   iter  3150  loss 0.2913  lr 1.5e-03
+[ 30.9 min]   iter  3200  loss 0.2847  lr 1.5e-03
+[ 31.4 min]   iter  3250  loss 0.3005  lr 1.4e-03
+[ 31.9 min]   iter  3300  loss 0.2884  lr 1.4e-03
+[ 32.3 min]   iter  3350  loss 0.2912  lr 1.3e-03
+[ 32.8 min]   iter  3400  loss 0.2848  lr 1.3e-03
+[ 33.3 min]   iter  3450  loss 0.2895  lr 1.3e-03
+[ 33.8 min]   iter  3500  loss 0.2776  lr 1.2e-03
+[ 34.3 min]   iter  3550  loss 0.2791  lr 1.2e-03
+[ 34.7 min]   iter  3600  loss 0.2785  lr 1.2e-03
+[ 35.2 min]   iter  3650  loss 0.2889  lr 1.1e-03
+[ 35.7 min]   iter  3700  loss 0.2711  lr 1.1e-03
+[ 36.2 min]   iter  3750  loss 0.2794  lr 1.1e-03
+[ 36.7 min]   iter  3800  loss 0.2818  lr 1.0e-03
+[ 37.1 min]   iter  3850  loss 0.2721  lr 9.9e-04
+[ 37.6 min]   iter  3900  loss 0.2754  lr 9.5e-04
+[ 38.1 min]   iter  3950  loss 0.2793  lr 9.2e-04
+[ 38.6 min]   iter  4000  loss 0.2945  lr 8.9e-04
+[ 38.6 min] training stopped after 4000 iterations
+[ 38.6 min] saved C:\Users\abdir\Documents\Project_LP2\SSY226-abdirxgeorgos\python\models\nn15sw\gamma15_fixed_com.pt
+[ 38.7 min]   30-s RMSE table : T_mot 0.200  T_inv 0.320  T_dcdc 0.425  T_b 0.079  p_in 0.036  p_out 2.626  T_cint 0.438  T_cair 0.640
+[ 38.7 min]   30-s RMSE nn15g : T_mot 0.085  T_inv 0.160  T_dcdc 0.219  T_b 0.025  p_in 0.031  p_out 1.126  T_cint 0.026  T_cair 0.275
+[ 38.7 min]   30-s RMSE nn15s : T_mot 0.025  T_inv 0.054  T_dcdc 0.188  T_b 0.013  p_in 0.030  p_out 0.257  T_cint 0.016  T_cair 0.092
+[ 38.8 min]   30-s RMSE nn15sw: T_mot 0.024  T_inv 0.056  T_dcdc 0.192  T_b 0.011  p_in 0.030  p_out 0.291  T_cint 0.016  T_cair 0.098
+[ 38.8 min] done
+skipped C:\Users\abdir\Documents\Project_LP2\SSY226-abdirxgeorgos\python\models\nn15sw\gamma11_original_com.pt (not there)
+saved C:\Users\abdir\Documents\Project_LP2\SSY226-abdirxgeorgos\python\models\nn15sw\gamma15_fixed_com.mat  (15 γ, 100 test cases)
+[10/12/2026  9:48:00.04] ALL DONE 

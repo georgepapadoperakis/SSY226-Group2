@@ -13,19 +13,14 @@ function RunThermalComparison(varargin)
 %               several as {'NEDC','UDDS'}, or 'all'
 %   saveSimlog  true (default) saves the ~375 MB simlog per run; false keeps only the 1-Hz training
 %               data, plots and energy results
-%   comModel    which prediction model the NMPC uses (ignored by the rule-based controller):
-%                 'nn15v2' MAIN MODEL: 15-parameter gamma network v2 (models/nn15v2), parallel-loop COM,
-%                          heater weight 10 (see init_nmpc.m). -10 °C WLTCHW: 1834 Wh, -39.2 % vs rule-based
-%                 'table'  original COM, 11 tuning parameters from the interpolation table (paper setup)
-%                 'nn11'   original COM, 11 tuning parameters from the gamma network (models/gamma11_original_com)
-%                 'nn15v1' fixed COM,    15 tuning parameters, gamma network v1 (models/gamma15_fixed_com)
-%               Default: COM_MODEL in init_nmpc.m. The name is added to the Results folder, e.g.
-%               Results/run_2026_11_23_16_00_00_WLTCHW_nmpc-nn15v2/.
-%               Reproduce the main result:  reproduce_nn15v2
+%   comModel    prediction model of the NMPC (ignored by the rule-based controller): only 'nn15sw' (default), the
+%               fixed COM with the 15-parameter gamma network python/models/nn15sw. The name is added to the Results
+%               folder, e.g. Results/run_2026_12_10_09_48_02_WLTCHW_nmpc-nn15sw/.
 %
 %   Examples
 %     RunThermalComparison('rule', 'all', 'all', false)     every temperature on every cycle
 %     RunThermalComparison('rule', [-10 -7], 'UDDS')
+%     RunThermalComparison('nmpc', -8, 'WLTCHW', false, 'nn15sw')   one closed-loop run (about 45 min)
 %
 %   Output per cycle: Results/run_<time>_<handle>/ with training_data_<ctrl>_T<|T|>_<handle>.mat.
 %   The drive cycle is switched in memory; the .slx file is never modified.
@@ -36,7 +31,6 @@ addpath(fullfile(repoRoot, 'Source Files'));
 if ispc  % bundled CasADi is the Windows build; on macOS/Linux add your own CasADi to the path first
     addpath(fullfile(repoRoot, 'casadi-3.7.1-windows64-matlab2018b'));
 end
-addpath(genpath(fullfile(repoRoot, 'PlotingFunctions', 'matlab2tikz')));
 
 try
     val = py.CoolProp.CoolProp.PropsSI('C', 'T', 273.15, 'P', 101325, 'Air');
@@ -57,28 +51,6 @@ end
     %% ── Model name ───────────────────────────────────────────────────────
     MODEL = 'ElectricVehicleThermalManagementWithHeatPump';
 
-    %% ── Ensure matlab2tikz is on path ───────────────────────────────────
-    matlab2tikz_path = fullfile(repoRoot, 'PlotingFunctions', 'matlab2tikz', 'src');
-
-    if exist('matlab2tikz', 'file') ~= 2 && exist('matlab2tikz', 'file') ~= 6
-        if exist(matlab2tikz_path, 'dir')
-            addpath(genpath(matlab2tikz_path));
-            rehash;
-            fprintf('[Path] Added matlab2tikz path:\n  %s\n', matlab2tikz_path);
-        else
-            warning('RunThermalComparison:missingMatlab2TikzPath', ...
-                'matlab2tikz folder not found:\n%s', matlab2tikz_path);
-        end
-    end
-
-    fprintf('[Check] matlab2tikz path:\n');
-    disp(which('matlab2tikz'));
-
-    if exist('matlab2tikz', 'file') ~= 2 && exist('matlab2tikz', 'file') ~= 6
-        warning('RunThermalComparison:noMatlab2Tikz', ...
-            'matlab2tikz is still not available on MATLAB path.');
-    end
-
     %% ── Parse inputs ─────────────────────────────────────────────────────
     cycles = {'WLTCHW'};
     saveSimlog = true;
@@ -95,8 +67,8 @@ end
         error('RunThermalComparison:badInput', ...
               'Usage: RunThermalComparison() or RunThermalComparison(controller, temps [, cycles [, saveSimlog [, comModel]]])');
     end
-    if ~isempty(comModel) && ~ismember(comModel, {'nn15g', 'nn15v2', 'nn15v3', 'nn15v1', 'nn11', 'table'})
-        error('RunThermalComparison:badModel', 'comModel must be ''nn15g'', ''nn15v2'', ''nn15v3'', ''nn15v1'', ''nn11'' or ''table''.');
+    if ~isempty(comModel) && ~strcmp(comModel, 'nn15sw')
+        error('RunThermalComparison:badModel', 'comModel must be ''nn15sw'' (the only model in this branch).');
     end
 
     ctrl_sel = lower(string(ctrl_sel));
@@ -205,12 +177,8 @@ function run_cycle(MODEL, repoRoot, controllers, temps, cycle, saveSimlog, i_cyc
                     end
                     clear gamma_network
                 
-                    clear MPCController_step_coreLQRNew_v4
-                    clear MPCController_step_coreLQRNew_v3
                     clear MPCController_step_coreLQRNew
-                    clear MPCController_step_coreLQRNew_v1
                     clear MPCController_stepNew
-                    clear MPCController_stepNewV1    
                     fprintf('[Cache] Cleared MPC persistent state.\n');
                end
             % 4) Run simulation
@@ -690,13 +658,6 @@ function save_run_plots(stats, ctrl, T, outdir)
 
     savefig(fig1, fullfile(outdir, [tag '_power.fig']));
     exportgraphics(fig1, fullfile(outdir, [tag '_power.png']), 'Resolution',300);
-    try
-        matlab2tikz(fullfile(outdir, [tag '_power.tex']), ...
-                    'showInfo',false,'standalone',false);
-    catch ME
-        warning('RunThermalComparison:matlab2tikz', ...
-                'matlab2tikz failed for %s power: %s', tag, ME.message);
-    end
     close(fig1);
 
     % =========================
@@ -713,13 +674,6 @@ function save_run_plots(stats, ctrl, T, outdir)
 
     savefig(fig2, fullfile(outdir, [tag '_energy.fig']));
     exportgraphics(fig2, fullfile(outdir, [tag '_energy.png']), 'Resolution',300);
-    try
-        matlab2tikz(fullfile(outdir, [tag '_energy.tex']), ...
-                    'showInfo',false,'standalone',false);
-    catch ME
-        warning('RunThermalComparison:matlab2tikz', ...
-                'matlab2tikz failed for %s energy: %s', tag, ME.message);
-    end
     close(fig2);
 
     % =========================
@@ -734,13 +688,6 @@ function save_run_plots(stats, ctrl, T, outdir)
 
     savefig(fig_bat, fullfile(outdir, [tag '_battery_temperature.fig']));
     exportgraphics(fig_bat, fullfile(outdir, [tag '_battery_temperature.png']), 'Resolution',300);
-    try
-        matlab2tikz(fullfile(outdir, [tag '_battery_temperature.tex']), ...
-                    'showInfo',false,'standalone',false);
-    catch ME
-        warning('RunThermalComparison:matlab2tikz', ...
-                'matlab2tikz failed for %s battery: %s', tag, ME.message);
-    end
     close(fig_bat);
 
     % =========================
@@ -756,13 +703,6 @@ function save_run_plots(stats, ctrl, T, outdir)
 
     savefig(fig_cab, fullfile(outdir, [tag '_cabin_temperature.fig']));
     exportgraphics(fig_cab, fullfile(outdir, [tag '_cabin_temperature.png']), 'Resolution',300);
-    try
-        matlab2tikz(fullfile(outdir, [tag '_cabin_temperature.tex']), ...
-                    'showInfo',false,'standalone',false);
-    catch ME
-        warning('RunThermalComparison:matlab2tikz', ...
-                'matlab2tikz failed for %s cabin: %s', tag, ME.message);
-    end
     close(fig_cab);
 
     % =========================
@@ -777,13 +717,6 @@ function save_run_plots(stats, ctrl, T, outdir)
 
     savefig(fig_mot, fullfile(outdir, [tag '_motor_temperature.fig']));
     exportgraphics(fig_mot, fullfile(outdir, [tag '_motor_temperature.png']), 'Resolution',300);
-    try
-        matlab2tikz(fullfile(outdir, [tag '_motor_temperature.tex']), ...
-                    'showInfo',false,'standalone',false);
-    catch ME
-        warning('RunThermalComparison:matlab2tikz', ...
-                'matlab2tikz failed for %s motor: %s', tag, ME.message);
-    end
     close(fig_mot);
 
     % =========================
@@ -798,13 +731,6 @@ function save_run_plots(stats, ctrl, T, outdir)
 
     savefig(fig_inv, fullfile(outdir, [tag '_inverter_temperature.fig']));
     exportgraphics(fig_inv, fullfile(outdir, [tag '_inverter_temperature.png']), 'Resolution',300);
-    try
-        matlab2tikz(fullfile(outdir, [tag '_inverter_temperature.tex']), ...
-                    'showInfo',false,'standalone',false);
-    catch ME
-        warning('RunThermalComparison:matlab2tikz', ...
-                'matlab2tikz failed for %s inverter: %s', tag, ME.message);
-    end
     close(fig_inv);
 
     % =========================
@@ -819,13 +745,6 @@ function save_run_plots(stats, ctrl, T, outdir)
 
     savefig(fig_dcdc, fullfile(outdir, [tag '_dcdc_temperature.fig']));
     exportgraphics(fig_dcdc, fullfile(outdir, [tag '_dcdc_temperature.png']), 'Resolution',300);
-    try
-        matlab2tikz(fullfile(outdir, [tag '_dcdc_temperature.tex']), ...
-                    'showInfo',false,'standalone',false);
-    catch ME
-        warning('RunThermalComparison:matlab2tikz', ...
-                'matlab2tikz failed for %s DCDC: %s', tag, ME.message);
-    end
     close(fig_dcdc);
 
     fprintf('[Save] Exported run plots for %s at %d C (1 Hz resampled)\n', upper(ctrl), T);
@@ -854,13 +773,6 @@ function save_comparison_plots(s_rule, s_nmpc, T, outdir)
 
     savefig(fig, fullfile(outdir, [tag '_energy.fig']));
     exportgraphics(fig, fullfile(outdir, [tag '_energy.png']), 'Resolution',300);
-    try
-        matlab2tikz(fullfile(outdir, [tag '_energy.tex']), ...
-                    'showInfo',false,'standalone',false);
-    catch ME
-        warning('RunThermalComparison:matlab2tikz', ...
-                'matlab2tikz failed for comparison %dC: %s', T, ME.message);
-    end
     close(fig);
 
     %% ── Temperature comparison plots (Rule vs NMPC, 1 Hz) ────────────────
@@ -889,12 +801,6 @@ function save_comparison_plots(s_rule, s_nmpc, T, outdir)
         f_base = fullfile(outdir, sprintf('%s_%s_temperature', tag, ftag));
         savefig(fig_t, [f_base '.fig']);
         exportgraphics(fig_t, [f_base '.png'], 'Resolution',300);
-        try
-            matlab2tikz([f_base '.tex'], 'showInfo',false,'standalone',false);
-        catch ME
-            warning('RunThermalComparison:matlab2tikz', ...
-                    'matlab2tikz failed for %s %s: %s', tag, ftag, ME.message);
-        end
         close(fig_t);
     end
 
@@ -1094,13 +1000,8 @@ end
 
 
 %% ═════════════════════════════════════════════════════════════════════════
-%% Default prediction model: the COM_MODEL = '...' line in init_nmpc.m (the file, not an old workspace value)
+%% Default prediction model
 %% ═════════════════════════════════════════════════════════════════════════
-function m = default_com_model(repoRoot)
-    m = 'nn15v2';
-    try
-        tok = regexp(fileread(fullfile(repoRoot, 'init_nmpc.m')), 'COM_MODEL\s*=\s*''(\w+)''', 'tokens', 'once');
-        if ~isempty(tok), m = tok{1}; end
-    catch
-    end
+function m = default_com_model(repoRoot) %#ok<INUSD>
+    m = 'nn15sw';
 end

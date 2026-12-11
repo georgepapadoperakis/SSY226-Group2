@@ -1,7 +1,0 @@
-29-Nov-2026 10:30:09: start: retraining in the background (python\run_parallel_training.bat)
-29-Nov-2026 10:30:12: NMPC -10 °C with nn15p
-29-Nov-2026 11:08:44: start: retraining in the background (python\run_parallel_training.bat)
-29-Nov-2026 11:08:45: NMPC -10 °C with nn15p
-29-Nov-2026 12:03:53: retraining done
-29-Nov-2026 12:03:54: NMPC -10 °C with nn15pc
-29-Nov-2026 12:41:18: ALL FINISHED
